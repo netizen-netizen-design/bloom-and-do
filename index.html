@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bloom &amp; Do</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday, sweet and calm
+   IDEA a little garden: every finished task grows a flower
+   PICTURE the dashed garden box filling with blooms
+   COLOUR blush ground, rose ink, petal pink, sage green
+   TYPE clean system sans, matching the original look
+   LAYOUT one centred card; garden, planting form, filters, list */
+:root{color-scheme:light dark;
+--bg1:light-dark(#ffe5ec,#2a1b22);--bg2:light-dark(#fff0f3,#22171c);--bg3:light-dark(#e8f5e9,#18231a);
+--card:light-dark(rgba(255,255,255,.88),rgba(46,32,38,.9));--edge:light-dark(#fff,#4a3640);
+--pink:light-dark(#ff85a1,#ff8fab);--deep:light-dark(#e05780,#ff9fbb);--sage:light-dark(#7fb069,#9fd08a);
+--ink:light-dark(#5c474c,#f6e6ea);--muted:light-dark(#9e878c,#c4a9b0);
+--soft:light-dark(#ffc2d1,#6b4552);--tint:light-dark(#fff8fa,#33232a);--chip:light-dark(#ffe5ec,#4a2c37);
+--item:light-dark(#fff,#3a2830);--x:light-dark(#ffb3c6,#a8788a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body,button,input,select{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);background-attachment:fixed;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding-block:46px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));color:var(--ink);overflow-x:clip}
+.petal{position:fixed;top:-10%;user-select:none;pointer-events:none;z-index:0;animation:fall linear infinite;opacity:.7}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(115vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+.app{background:var(--card);backdrop-filter:blur(10px);width:100%;max-width:624px;border-radius:30px;padding:44px clamp(18px,6vw,38px) 48px;box-shadow:0 15px 35px rgba(255,133,161,.2);border:3px solid var(--edge);position:relative;z-index:1}
+header{text-align:center;margin-bottom:32px}
+h1{font-size:clamp(1.8rem,6vw,2.5rem);color:var(--deep);line-height:1.15;margin-bottom:6px;font-weight:700}
+.sub{color:var(--muted);font-size:clamp(.95rem,2.6vw,1.2rem)}
+.garden{background:var(--tint);border-radius:20px;padding:18px 18px 22px;margin-bottom:30px;border:2px dashed var(--soft);text-align:center;min-height:116px}
+.g-label{font-size:1.05rem;font-weight:700;color:var(--sage);margin-bottom:10px;display:block}
+.bed{font-size:1.9rem;min-height:40px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;line-height:1.2}
+.bed .new{display:inline-block;animation:pop .6s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.bed .hint{font-size:1.1rem;color:var(--muted)}
+form{display:flex;gap:10px;margin-bottom:24px}
+select,input[type=text]{border:2px solid var(--soft);border-radius:18px;padding:14px 16px;font-size:16px;outline:none;background:var(--item);color:var(--ink);transition:border-color .2s}
+select{padding:14px 10px 14px 20px}
+select:focus,input[type=text]:focus{border-color:var(--pink)}
+#task{flex:1;font-size:1.15rem}
+.add{background:var(--pink);color:#fff;border:none;border-radius:18px;padding:0 24px;font-weight:700;font-size:1.2rem;cursor:pointer;transition:transform .15s,background .2s;box-shadow:0 4px 10px rgba(255,133,161,.35)}
+.add:hover{background:var(--deep);transform:translateY(-2px)}
+.add:active{transform:translateY(0)}
+@media(max-width:440px){form{flex-wrap:wrap}#task{flex:1 1 60%}.add{flex:1 1 100%;min-height:48px}}
+.filters{display:flex;justify-content:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.fb{background:transparent;border:2px solid transparent;padding:8px 18px;border-radius:22px;font-size:1.05rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s}
+.fb:hover{color:var(--deep)}
+.fb.on{background:var(--chip);color:var(--deep);border-color:var(--soft)}
+ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+li.task{background:var(--item);border-radius:18px;padding:14px 16px 14px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.03);border:1.5px solid var(--chip);transition:transform .25s ease}
+li.task:hover{transform:scale(1.01)}
+.tog{display:flex;align-items:center;gap:14px;flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:2px 0;border-radius:12px}
+.tog:focus-visible,.del:focus-visible,.fb:focus-visible,.add:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.chk{font-size:1.5rem;transition:transform .3s cubic-bezier(.175,.885,.32,1.275)}
+li.done .chk{transform:rotate(360deg) scale(1.15)}
+.txt{font-size:1.15rem;font-weight:700;overflow-wrap:anywhere}
+li.done .txt{text-decoration:line-through;color:var(--muted);opacity:.75}
+.edit-in{flex:1;padding:8px 12px!important;border-radius:12px!important;font-size:1.05rem}
+.del{background:none;border:none;color:var(--x);font-size:1.2rem;cursor:pointer;padding:4px 8px;border-radius:10px;transition:color .2s,background .2s;flex:none}
+.del:hover{color:var(--deep);background:var(--tint)}
+.empty{text-align:center;padding:30px 10px 10px;color:var(--muted);font-size:1.15rem}
+.board{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%;max-width:1120px;position:relative;z-index:1}
+.board>.app{flex:1 1 520px}
+.board>.side{flex:1 1 340px;max-width:440px;padding:36px clamp(18px,5vw,30px) 32px}
+.r-head{text-align:left;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:18px}
+h2{font-size:1.6rem;color:var(--deep);line-height:1.15}
+.r-head .sub{font-size:1rem;margin-top:4px}
+.gear{background:var(--chip);border:2px solid var(--soft);border-radius:14px;width:46px;height:46px;color:var(--deep);display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .3s,background .2s}
+.gear:hover{background:var(--pink);color:#fff}
+.gi{vertical-align:-3px;color:var(--deep)}
+.gear:hover{transform:rotate(30deg)}
+.r-prog{font-weight:700;color:var(--sage);margin-bottom:12px}
+.r-meta{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-top:2px;text-decoration:none}
+details{margin-top:18px;color:var(--muted)}
+summary{cursor:pointer;font-weight:700;padding:6px 0}
+details li.task{opacity:.6;margin-top:8px}
+.r-empty{color:var(--muted);text-align:center;padding:20px 6px}
+#rForm{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;background:var(--tint);border:2px dashed var(--soft);border-radius:20px;padding:16px}
+#rForm .row{display:flex;gap:8px;flex-wrap:wrap}
+#rForm select{flex:1 1 120px}
+#rText{font-size:1.05rem}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.day{width:34px;height:34px;font-size:.85rem;border-radius:50%;border:2px solid var(--soft);background:var(--item);color:var(--muted);font-weight:700;cursor:pointer}
+.day.on{background:var(--pink);border-color:var(--pink);color:#fff}
+#rForm .add{min-height:46px;flex:1}
+.link{background:none;border:none;font-weight:700;color:var(--deep);cursor:pointer;padding:8px 4px;font-size:1rem}
+.ed{background:none;border:none;color:var(--x);font-size:1.05rem;cursor:pointer;padding:4px 8px;border-radius:10px}
+.ed:hover{color:var(--deep);background:var(--tint)}
+.r-label{font-weight:700;color:var(--sage);margin-bottom:10px}
+.leaf-btn{position:fixed;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;width:60px;height:60px;border-radius:50%;border:3px solid var(--edge);background:var(--card);backdrop-filter:blur(8px);color:var(--sage);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(127,176,105,.3);transition:transform .2s}
+.leaf-btn:hover{transform:rotate(-12deg) scale(1.08)}
+.leaf-btn:focus-visible,.st-x:focus-visible,.st-back:focus-visible,.pom:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+/* Pom the pom-pom */
+.pom{position:fixed;left:0;top:0;z-index:5;width:78px;height:78px;transition:transform 2.6s ease-in-out;cursor:pointer;background:none;border:none;padding:0;border-radius:50%}
+.pom svg{width:100%;height:100%;overflow:visible;display:block}
+.pom-body{animation:breathe 2.8s ease-in-out infinite;transform-origin:50% 100%}
+.pom.walking .pom-body{animation:hop .42s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05,.95)}}
+@keyframes hop{50%{transform:translateY(-9px) scale(.96,1.04)}}
+.eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.look{transition:transform .4s}
+.face-l .look{transform:translateX(-4px)}
+.face-r .look{transform:translateX(4px)}
+.arm{transform-box:fill-box;transform-origin:15% 85%}
+.waving .arm{animation:wave .45s ease-in-out 4}
+@keyframes wave{50%{transform:rotate(-50deg)}}
+.bubble{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(230px,calc(100vw - 40px));background:var(--item);color:var(--ink);border:2px solid var(--soft);border-radius:18px;padding:10px 14px;font-size:.95rem;font-weight:700;line-height:1.35;text-align:left;box-shadow:0 8px 18px rgba(224,87,128,.18);animation:bub .35s cubic-bezier(.175,.885,.32,1.275)}
+.bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--soft)}
+.bubble.al{left:0;transform:none}.bubble.al::after{left:30px}
+.bubble.ar{left:auto;right:0;transform:none}.bubble.ar::after{left:auto;right:22px}
+.bubble.below{bottom:auto;top:calc(100% + 12px)}.bubble.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--soft)}
+@keyframes bub{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){.pom,.pom-body,.eyes,.bubble{animation:none!important;transition:none!important}}
+/* Pickle, the goofy green friend */
+.pk{position:fixed;top:0;left:0;z-index:5;width:84px;--x:50vw;--y:0px;transform:translate(var(--x),-140px);transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.pk.down{transform:translate(var(--x),var(--y))}
+.pk-btn{display:block;width:84px;height:84px;background:none;border:none;padding:0;cursor:pointer;animation:swing 2.2s ease-in-out infinite;transform-origin:50% 0;border-radius:50%}
+.pk-btn:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.pk-btn svg{width:100%;height:100%;overflow:visible;transform:rotate(180deg);display:block}
+.pk.spin .pk-btn svg{animation:flip .8s ease-in-out}
+@keyframes flip{to{transform:rotate(540deg)}}
+.pupil{animation:jig .28s steps(2) infinite alternate;transform-box:fill-box;transform-origin:center}
+.pupil.b{animation-duration:.35s;animation-direction:alternate-reverse}
+@keyframes jig{to{transform:translate(1.2px,-1px)}}
+.pk-bub{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) rotate(-2deg);width:max-content;max-width:min(240px,calc(100vw - 40px));background:var(--item);color:var(--ink);border:2.5px solid var(--sage);border-radius:16px 22px 14px 20px;padding:10px 14px;font-weight:800;font-size:.95rem;line-height:1.3;text-transform:uppercase;letter-spacing:.01em;box-shadow:0 8px 18px rgba(127,176,105,.25);animation:bub .3s cubic-bezier(.175,.885,.32,1.275)}
+.pk-bub::before{content:"";position:absolute;bottom:100%;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom-color:var(--sage)}
+.pk-bub.al{left:0;transform:rotate(-2deg)}.pk-bub.al::before{left:34px}
+.pk-bub.ar{left:auto;right:0;transform:rotate(-2deg)}.pk-bub.ar::before{left:auto;right:22px}
+.pk .happy{display:none}
+.pk.giggle .happy{display:inline}.pk.giggle .eo{display:none}
+.pk.giggle .pk-btn svg{animation:giggle .14s linear 10}
+@keyframes giggle{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(187deg) translateY(-4px)}}
+.pk.looking .pupil{animation:lookaround 2s ease-in-out}
+@keyframes lookaround{0%,100%{transform:none}20%{transform:translate(-3.5px,0)}45%{transform:translate(3.5px,0)}70%{transform:translate(0,3.5px)}85%{transform:translate(-2px,-2px)}}
+.pk.looking .pk-btn svg{animation:tilt 2s ease-in-out}
+@keyframes tilt{0%,100%{transform:rotate(180deg)}30%{transform:rotate(166deg)}65%{transform:rotate(194deg)}}
+.pop-petal{position:fixed;z-index:9;pointer-events:none;font-size:1.4rem;animation:burst 1.3s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pk,.pk-btn,.pupil,.pk-bub{animation:none!important;transition:none!important}}
+/* Pickle corner button + page */
+.pk-corner{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:6;width:60px;height:60px;border-radius:50%;border:3px solid var(--edge);background:var(--card);backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(127,176,105,.3);transition:transform .2s;padding:6px}
+.pk-corner svg{width:100%;height:100%;overflow:visible}
+.pk-corner:hover{transform:rotate(12deg) scale(1.08)}
+.pk-corner:focus-visible,.hole:focus-visible,.g-go:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.st.pkp{background:linear-gradient(160deg,light-dark(#e7f9db,#16241a) 0%,light-dark(#f5fff0,#1b2a1e) 55%,light-dark(#ffeef3,#2a1b22) 100%)}
+.pkp .st-h{color:light-dark(#4f9a33,#a6e08a)}
+.pkp .st-x{border-color:#a8e38a;color:#4f9a33}
+.pkp-big{width:clamp(120px,24vw,180px);aspect-ratio:1;position:relative}
+.pkp-big svg{width:100%;height:100%;overflow:visible;transform:rotate(180deg);animation:swing2 2.4s ease-in-out infinite}
+@keyframes swing2{0%,100%{transform:rotate(172deg)}50%{transform:rotate(188deg)}}
+.story{font-size:clamp(1.05rem,2.4vw,1.2rem);line-height:1.6;max-width:40em;margin-top:30px}
+.story p+p{margin-top:12px}
+.pfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 36px;margin-top:22px}
+.pfacts li,.howto li{font-size:1.08rem;font-weight:600;display:flex;gap:12px;align-items:baseline}
+.pfacts b,.howto b{color:light-dark(#4f9a33,#a6e08a)}
+.pkp h3{font-size:1.3rem;margin-top:40px;margin-bottom:6px}
+.howto{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.game{margin-top:44px;text-align:center}
+.game .note{color:var(--muted);font-weight:600}
+.gbar{display:flex;justify-content:space-between;gap:12px;max-width:460px;margin:16px auto 0;font-weight:700;font-size:1.15rem;flex-wrap:wrap}
+.gbar b{color:var(--deep)}
+.holes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,22px);max-width:460px;margin:14px auto 0}
+.hole{position:relative;aspect-ratio:1;border:none;background:none;overflow:hidden;cursor:pointer;touch-action:manipulation;border-radius:0 0 30% 30%;padding:0}
+.mole{position:absolute;left:14%;right:14%;bottom:24%;height:72%;transform:translateY(105%);transition:transform .16s ease-out;z-index:1}
+.mole svg{width:100%;height:100%;overflow:visible}
+.hole.up .mole{transform:translateY(0)}
+.hole.hit .mole{transform:translateY(12%) scale(1.12,.82)}
+.pot{position:absolute;left:6%;right:6%;bottom:0;height:40%;background:linear-gradient(#d39373,#b0704f);border-radius:12px 12px 38% 38%;z-index:2;box-shadow:inset 0 9px 0 #9a5f43}
+.fx{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-weight:800;color:var(--deep);z-index:3;pointer-events:none;white-space:nowrap;animation:fx .7s ease-out forwards}
+@keyframes fx{to{transform:translate(-50%,-26px);opacity:0}}
+.g-go{margin-top:20px;background:#7fb069;color:#fff;border:none;border-radius:18px;padding:14px 26px;font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 10px rgba(127,176,105,.35)}
+.g-go:disabled{opacity:.5;cursor:default}
+.g-msg{min-height:1.6em;margin-top:14px;font-weight:800;text-transform:uppercase;color:light-dark(#4f9a33,#a6e08a)}
+.bubble .sug{display:block;margin-top:8px;background:var(--pink);color:#fff;border:none;border-radius:12px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.9rem}
+/* Accounts */
+.acct{margin-top:8px;color:var(--muted);font-size:.9rem}
+.acct b{color:var(--deep)}
+.acct .link{font-size:.9rem;padding:4px 2px}
+.login{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);display:flex;align-items:center;justify-content:center;padding:32px max(5vw,16px)}
+.lcard{width:min(420px,100%);background:var(--card);border:3px solid var(--edge);border-radius:30px;padding:28px clamp(18px,5vw,30px);box-shadow:0 15px 35px rgba(255,133,161,.2);text-align:center}
+.lpom{width:110px;height:110px;margin:-6px auto 4px}
+.lpom svg{width:100%;height:100%;overflow:visible}
+.lcard h2{font-size:1.9rem;color:var(--deep)}
+.lsub{color:var(--muted);margin:4px 0 18px}
+.ltabs{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.ltabs button{background:none;border:2px solid transparent;border-radius:20px;padding:6px 14px;font-weight:700;color:var(--muted);cursor:pointer;font-size:.95rem}
+.ltabs button.on{background:var(--chip);color:var(--deep);border-color:var(--soft)}
+#lform{display:flex;flex-direction:column;gap:12px;text-align:left}
+#lform label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem;color:var(--muted)}
+#lform input{border:2px solid var(--soft);border-radius:16px;padding:12px 14px;font-size:16px;background:var(--item);color:var(--ink);outline:none}
+#lform input:focus{border-color:var(--pink)}
+#lform label[hidden]{display:none}
+#lgo{min-height:50px;margin-top:4px}
+#lgo:disabled{opacity:.6;cursor:default}
+.lmsg{min-height:1.4em;margin-top:12px;font-weight:700;color:var(--deep);font-size:.95rem}
+.lmsg.ok{color:var(--sage)}
+/* Friend pages, play areas, intro */
+.happy{display:none}
+.pm-corner{right:calc(92px + env(safe-area-inset-right,0px));box-shadow:0 8px 20px rgba(255,133,161,.3)}
+.pm-corner:hover{transform:rotate(-12deg) scale(1.08)}
+.view[hidden]{display:none}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,44px);align-items:center;margin-top:8px}
+.play{position:relative;height:clamp(280px,36vw,340px);border-radius:28px;border:3px solid var(--edge);overflow:hidden;touch-action:none;user-select:none}
+.pkplay{background:linear-gradient(light-dark(#dff6cf,#1f3322),light-dark(#f4fdee,#182619))}
+.pmplay{background:linear-gradient(light-dark(#ffe1ea,#3a2129),light-dark(#fff6f9,#2a1b22))}
+.playfig{position:absolute;left:50%;width:min(62%,200px);aspect-ratio:1;transform:translateX(-50%);cursor:pointer}
+.playfig svg{width:100%;height:100%;overflow:visible;display:block}
+.pkfig{top:-8%;animation:swing3 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes swing3{0%,100%{transform:translateX(-50%) rotate(6deg)}50%{transform:translateX(-50%) rotate(-6deg)}}
+.pkfig svg{transform:rotate(180deg)}
+.pkfig.giggle svg{animation:giggle .14s linear 10}
+.pkfig.giggle .happy{display:inline}.pkfig.giggle .eo{display:none}
+.pkfig.spin svg{animation:flip .8s ease-in-out}
+.pkfig.chomp svg{animation:chomp .2s ease-in-out 4}
+@keyframes chomp{50%{transform:rotate(180deg) scale(1.07,.9)}}
+.pmfig{bottom:4%}
+.pmfig.pat .eyes{display:none}.pmfig.pat .happy{display:inline}
+.pmfig.dance{animation:dance .5s ease-in-out 4}
+@keyframes dance{25%{transform:translateX(-50%) rotate(-10deg) translateY(-10px)}75%{transform:translateX(-50%) rotate(10deg) translateY(-10px)}}
+.crown{position:absolute;left:50%;transform:translateX(-50%);top:-4%;white-space:nowrap;pointer-events:none;letter-spacing:-.1em;line-height:1}
+.pom .crown{font-size:17px;top:-6px}
+.playfig .crown{font-size:clamp(28px,5vw,40px)}
+.ipom-fig .crown{font-size:34px}
+.pbub{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:var(--item);border:2.5px solid var(--soft);border-radius:18px;padding:8px 14px;font-weight:800;font-size:.95rem;text-align:center;z-index:2}
+.pkplay .pbub{bottom:14px;border-color:#a8e38a;text-transform:uppercase}
+.pmplay .pbub{top:14px}
+.heart{position:absolute;pointer-events:none;font-size:1.4rem;animation:heart 1.2s ease-out forwards;z-index:3}
+@keyframes heart{to{transform:translateY(-90px) scale(1.3);opacity:0}}
+.snack{position:absolute;font-size:2rem;z-index:3;pointer-events:none;animation:snack .7s ease-in forwards}
+@keyframes snack{0%{left:85%;top:85%}100%{left:50%;top:30%;transform:scale(.2)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts button{background:var(--item);border:2px solid var(--soft);color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .15s,background .2s}
+.acts button:hover{transform:translateY(-2px);background:var(--chip)}
+.pkp .acts button{border-color:#a8e38a}
+.pkp .acts button:hover{background:light-dark(#e7f9db,#24392a)}
+.meter{margin-top:14px;font-weight:700;color:var(--muted);font-size:.9rem}
+.bar2{height:10px;border-radius:10px;background:var(--chip);overflow:hidden;margin-top:6px;max-width:320px}
+.bar2 i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--sage),var(--pink));transition:width .25s}
+.tip{color:var(--muted);font-size:.95rem;margin-top:10px}
+.more-list{list-style:disc;padding-left:1.4em;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.more-list li::marker{color:var(--pink)}
+.pkp .more-list li::marker{color:#7fb069}
+.more-list button,.vback{background:none;border:none;font-weight:700;font-size:1.1rem;color:var(--deep);cursor:pointer;padding:4px 0;text-align:left}
+.pkp .more-list button,.pkp .vback{color:light-dark(#4f9a33,#a6e08a)}
+.more-list button::after{content:" ›"}
+.more-list button:hover{text-decoration:underline}
+.vback{font-size:1rem;margin-bottom:10px}
+.bul{list-style:disc;padding-left:1.4em;display:flex;flex-direction:column;gap:8px;font-size:1.1rem;margin-top:16px;max-width:38em}
+.bul li::marker{color:var(--pink)}
+.pkp .bul li::marker{color:#7fb069}
+@media(max-width:700px){.hero2{grid-template-columns:1fr}}
+.intro{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;transition:opacity .5s;cursor:pointer;overflow:hidden}
+.intro.out{opacity:0;pointer-events:none}
+.istage{position:relative;width:min(560px,100%);height:min(440px,62svh)}
+.view>h3{font-size:1.3rem;margin-top:40px;margin-bottom:6px}
+.ipom{position:absolute;left:50%;bottom:0;width:clamp(130px,30vw,170px);aspect-ratio:1;transform:translateX(-62%);animation:ihop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ihop{0%{transform:translate(-62%,120%)}100%{transform:translateX(-62%)}}
+.ipom-fig,.ipk-fig{position:relative;width:100%;height:100%}
+.ipom-fig svg,.ipk-fig svg{width:100%;height:100%;overflow:visible}
+.ipk{position:fixed;top:0;left:calc(50% + 10px);width:clamp(100px,22vw,130px);aspect-ratio:1;transform:translateY(-130%);transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.ipk.in{transform:translateY(max(-6%,calc(50svh - 250px)))}
+.ipk-fig svg{transform:rotate(180deg)}
+.ibub{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,86vw);background:var(--item);border:2.5px solid var(--soft);border-radius:20px;padding:12px 16px;font-weight:700;font-size:clamp(1rem,2.6vw,1.15rem);line-height:1.35;text-align:center;box-shadow:0 8px 18px rgba(224,87,128,.18);animation:bub .35s cubic-bezier(.175,.885,.32,1.275)}
+.ibub.g{bottom:auto;top:calc(100% + 10px);border-color:#a8e38a;text-transform:uppercase;font-weight:800}
+.skip{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));background:var(--card);border:2px solid var(--soft);color:var(--muted);border-radius:16px;padding:8px 16px;font-weight:700;cursor:pointer}
+.itap{color:var(--muted);font-weight:600;margin-top:18px;font-size:.9rem}
+#igo{margin-top:20px}
+/* Full-screen stats */
+.st{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);padding-block:calc(28px + env(safe-area-inset-top,0px)) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));animation:rise .45s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes rise{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.st{animation:none}}
+.st-in{max-width:820px;margin:0 auto}
+.st-x{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));background:var(--card);border:2px solid var(--soft);color:var(--deep);width:46px;height:46px;border-radius:50%;font-size:1.1rem;cursor:pointer;z-index:2}
+.st-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center;margin-top:12px}
+.st-pom{width:clamp(110px,22vw,170px);aspect-ratio:1}
+.st-pom svg{width:100%;height:100%;overflow:visible}
+.st-kick{color:var(--sage);font-weight:700;font-size:1.05rem}
+.st-h{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;color:var(--deep);letter-spacing:-.02em;margin:4px 0 10px}
+.st-p{font-size:clamp(1.05rem,2.6vw,1.3rem);line-height:1.45;max-width:34em}
+.st-p b{color:var(--deep)}
+.st-fl{font-size:1.6rem;margin-top:10px;letter-spacing:4px;overflow-wrap:anywhere}
+.chart{margin-top:clamp(28px,5vw,48px)}
+.chart h3,.facts h3{font-size:1.25rem;color:var(--ink);margin-bottom:4px}
+.chart .note{color:var(--muted);font-weight:600;margin-bottom:16px}
+.plot{position:relative;height:210px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,10px);align-items:end;border-bottom:3px solid var(--soft);padding-top:24px}
+.bcol{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.bcol em{font-style:normal;font-weight:700;font-size:.85rem;color:var(--muted)}
+.bcol i{display:block;width:100%;max-width:34px;border-radius:14px 14px 4px 4px;background:var(--soft);min-height:4px;transition:height .7s cubic-bezier(.2,.9,.3,1.1)}
+.bcol.now i{background:linear-gradient(var(--pink),var(--deep))}
+.bcol.now em{color:var(--deep)}
+.avg{position:absolute;left:0;right:0;border-top:3px dashed var(--sage);pointer-events:none}
+.avg span{position:absolute;right:0;bottom:4px;background:var(--bg2);color:var(--sage);font-weight:700;font-size:.85rem;padding:0 6px;border-radius:8px;white-space:nowrap}
+.xlab{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,10px);margin-top:6px;text-align:center;font-weight:700;font-size:.8rem;color:var(--muted)}
+.xlab .now{color:var(--deep)}
+.facts{margin-top:clamp(28px,5vw,48px)}
+.facts ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 40px;margin-top:12px}
+.facts li{font-size:1.15rem;font-weight:600;color:var(--ink);display:flex;gap:12px;align-items:baseline}
+.facts li .fe{font-size:1.4rem;flex:none}
+.facts li b{color:var(--deep);font-size:1.5rem}
+.st-back{display:block;margin:40px auto 0;background:var(--pink);color:#fff;border:none;border-radius:18px;padding:14px 26px;font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 10px rgba(255,133,161,.35)}
+@media(max-width:560px){.st-hero{grid-template-columns:1fr;text-align:center;justify-items:center}.st-p{margin-inline:auto}.bcol em{font-size:.7rem}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:10px 12px 10px 18px;border-radius:16px;display:flex;gap:12px;align-items:center;z-index:5;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.15);max-width:calc(100% - 32px)}
+.toast button{background:var(--pink);color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+</style>
+
+</head>
+<body>
+<div class="board">
+<div class="app">
+  <header>
+    <h1>🌸 Bloom &amp; Do 🌿</h1>
+    <p class="sub">Plant your tasks &amp; watch your garden grow!</p>
+    <p class="acct" id="acct" hidden>Gardening as <b id="acctName"></b><span id="syncNote"></span> · <button class="link" id="signOut">Sign out</button></p>
+  </header>
+
+  <section class="garden" aria-label="Your garden">
+    <span class="g-label" id="gLabel">Your Garden: 0 Blooms</span>
+    <div class="bed" id="bed"></div>
+  </section>
+
+  <form id="form">
+    <select id="flower" aria-label="Pick a flower">
+      <option value="🌸">🌸</option><option value="🌷">🌷</option><option value="🌻">🌻</option>
+      <option value="🌼">🌼</option><option value="🌺">🌺</option>
+    </select>
+    <input type="text" id="task" placeholder="Add a cute task..." required autocomplete="off" maxlength="120">
+    <button type="submit" class="add">Plant</button>
+  </form>
+
+  <div class="filters" id="filters">
+    <button class="fb on" data-f="all">All</button>
+    <button class="fb" data-f="active">Sprouting 🌱</button>
+    <button class="fb" data-f="completed">Bloomed 🌸</button>
+  </div>
+
+  <ul id="list"></ul>
+</div>
+<section class="app side" aria-label="Everyday routine">
+  <header class="r-head">
+    <div><h2>Everyday</h2><p class="sub" id="rDate"></p></div>
+    <button class="gear" id="gear" aria-label="Routine settings" title="Routine settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </header>
+  <div id="rToday">
+    <div class="r-prog" id="rProg"></div>
+    <ul id="rList"></ul>
+    <details id="rRestWrap"><summary id="rRestSum">Resting today</summary><ul id="rRest"></ul></details>
+  </div>
+  <div id="rSettings" hidden>
+    <form id="rForm">
+      <div class="r-label" id="rFormTitle">New routine</div>
+      <input type="text" id="rText" placeholder="Make a repeat task..." required autocomplete="off" maxlength="80">
+      <div class="row">
+        <select id="rFlower" aria-label="Flower"><option value="🌸">🌸</option><option value="🌷">🌷</option><option value="🌻">🌻</option><option value="🌼">🌼</option><option value="🌺">🌺</option></select>
+        <select id="rRepeat" aria-label="Repeat">
+          <option value="daily">Every day</option><option value="weekdays">Weekdays</option>
+          <option value="weekends">Weekends</option><option value="custom">Pick days</option>
+        </select>
+      </div>
+      <div class="days" id="rDays"></div>
+      <div class="row"><button type="submit" class="add" id="rSave">Add routine</button><button type="button" class="link" id="rCancel" hidden>Cancel</button></div>
+    </form>
+    <div class="r-label">Your routines</div>
+    <ul id="rAll"></ul>
+    <button class="link" id="rBack" style="margin-top:14px">← Back to today</button>
+  </div>
+</section>
+</div>
+<button class="leaf-btn" id="leafBtn" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></button>
+<div class="st" id="stWrap" role="dialog" aria-modal="true" aria-labelledby="stH" hidden>
+  <button class="st-x" id="stX" aria-label="Close stats">✕</button>
+  <div class="st-in">
+    <div class="st-hero">
+      <div class="st-pom waving" id="stPom"></div>
+      <div>
+        <div class="st-kick" id="stKick"></div>
+        <h2 class="st-h" id="stH"></h2>
+        <p class="st-p" id="stP"></p>
+        <div class="st-fl" id="stFl"></div>
+      </div>
+    </div>
+    <section class="chart">
+      <h3>Your last two weeks</h3>
+      <p class="note" id="stNote"></p>
+      <div class="plot" id="stPlot"></div>
+      <div class="xlab" id="stX2"></div>
+    </section>
+    <section class="facts">
+      <h3>Your garden so far</h3>
+      <ul id="stFacts"></ul>
+    </section>
+    <button class="st-back" id="stBack">Back to my garden 🌷</button>
+  </div>
+</div>
+<div class="pom" id="pom" role="button" tabindex="0" aria-label="Pom, your little garden buddy"><div class="bubble" id="bubble" hidden></div><span class="crown"></span></div>
+<button class="pk-corner" id="pkCorner" aria-label="Meet Pickle" title="Meet Pickle"></button>
+<div class="st pkp" id="pkPage" role="dialog" aria-modal="true" aria-labelledby="pkH" hidden>
+  <button class="st-x" id="pkX" aria-label="Close">✕</button>
+  <div class="st-in">
+    <div class="view" data-view="main">
+      <div class="hero2">
+        <div class="play pkplay"><div class="playfig pkfig" id="pkFig"></div><div class="pbub" id="pkPBub">HI HI HI!! TICKLE ME!!</div></div>
+        <div>
+          <div class="st-kick">Pom's best friend</div>
+          <h2 class="st-h" id="pkH">Meet Pickle</h2>
+          <p class="st-p">Very loud. Very fluffy. Always upside down.</p>
+          <div class="acts"><button data-pk="feed">Feed him a flower</button><button data-pk="boop">Boop his nose</button><button data-pk="spin">Spin him</button></div>
+          <div class="meter">Tickle meter<div class="bar2"><i id="tkl"></i></div></div>
+          <p class="tip">Rub your finger or mouse over Pickle to tickle him.</p>
+        </div>
+      </div>
+      <h3>Learn more about Pickle</h3>
+      <ul class="more-list">
+        <li><button data-go="story">His story</button></li>
+        <li><button data-go="food">His favourite food</button></li>
+        <li><button data-go="talents">His secret talents</button></li>
+        <li><button data-go="howto">Things you can do with him</button></li>
+      </ul>
+      <section class="game">
+        <h3>Boop-a-Pickle</h3>
+        <p class="note">Boop Pickle as many times as you can in 30 seconds. Don't boop Pom!</p>
+        <div class="gbar"><span>Score <b id="gScore">0</b></span><span>Time <b id="gTime">30</b>s</span><span>Best <b id="gBest">0</b></span></div>
+        <div class="holes" id="holes"></div>
+        <div class="g-msg" id="gMsg">READY WHEN YOU ARE!!</div>
+        <button class="g-go" id="gGo">Start game</button>
+      </section>
+      <button class="st-back" id="pkBack" style="background:#7fb069">Back to my garden 🌷</button>
+    </div>
+    <div class="view" data-view="story" hidden>
+      <button class="vback" data-go="main">‹ Back to Pickle</button>
+      <h2 class="st-h">His story</h2>
+      <div class="story">
+        <p>Pickle started life as a tiny green fluff on a dandelion. One windy morning he sneezed, blew right off the stem, tumbled across three gardens and landed upside down in yours.</p>
+        <p>Pom found him stuck in the hedge, giggling. She helped him out, he yelled "THANK YOU" so loudly that every flower opened at once, and they've been best friends ever since.</p>
+        <p>He never learned to stand the right way up. Honestly? He prefers it. Everything looks funnier from up there.</p>
+      </div>
+    </div>
+    <div class="view" data-view="food" hidden>
+      <button class="vback" data-go="main">‹ Back to Pickle</button>
+      <h2 class="st-h">His favourite food</h2>
+      <ul class="bul">
+        <li>Crunchy flowers, especially sunflowers. He says they taste like sunshine.</li>
+        <li>Dandelion fluff smoothies, for old times' sake</li>
+        <li>Actual pickles. He's still not sure if that's weird.</li>
+        <li>He will not eat broccoli. "TOO GREEN. THAT'S MY COLOUR."</li>
+        <li>Please don't tell Pom how many of her flowers he's eaten</li>
+      </ul>
+    </div>
+    <div class="view" data-view="talents" hidden>
+      <button class="vback" data-go="main">‹ Back to Pickle</button>
+      <h2 class="st-h">His secret talents</h2>
+      <ul class="bul">
+        <li>Giggling for three hours straight</li>
+        <li>Hanging upside down for a whole week without getting dizzy (mostly)</li>
+        <li>Counting your tasks faster than anyone in the garden</li>
+        <li>Shouting so loudly that flowers open early</li>
+        <li>Booping. He is a champion booper.</li>
+      </ul>
+    </div>
+    <div class="view" data-view="howto" hidden>
+      <button class="vback" data-go="main">‹ Back to Pickle</button>
+      <h2 class="st-h">Things you can do with him</h2>
+      <ul class="bul">
+        <li>Tap him for something silly</li>
+        <li>Tap three times fast and he giggles</li>
+        <li>Draw a circle around him and he looks around</li>
+        <li>Finish two tasks and he pops in to check on you</li>
+        <li>Have a big day and he gets completely shook</li>
+        <li>Feed him, tickle him and boop him on this page</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<button class="pk-corner pm-corner" id="pmCorner" aria-label="Meet Pom" title="Meet Pom"></button>
+<div class="st" id="pmPage" role="dialog" aria-modal="true" aria-labelledby="pmH" hidden>
+  <button class="st-x" id="pmX" aria-label="Close">✕</button>
+  <div class="st-in">
+    <div class="view" data-view="main">
+      <div class="hero2">
+        <div class="play pmplay"><div class="pbub" id="pmPBub">Hi there! 💗</div><div class="playfig pmfig" id="pmFig"></div></div>
+        <div>
+          <div class="st-kick">Your little garden helper</div>
+          <h2 class="st-h" id="pmH">Meet Pom</h2>
+          <p class="st-p">Soft, sweet and always cheering for you.</p>
+          <div class="acts"><button data-pm="pat">Pat her head</button><button data-pm="crown">Give her a flower crown</button><button data-pm="dance">Make her dance</button><button data-pm="tip">Ask for a tip</button></div>
+          <div class="meter">Happiness<div class="bar2"><i id="hap"></i></div></div>
+        </div>
+      </div>
+      <h3>Learn more about Pom</h3>
+      <ul class="more-list">
+        <li><button data-go="story">Her story</button></li>
+        <li><button data-go="likes">Her favourite things</button></li>
+        <li><button data-go="helps">How she helps you</button></li>
+        <li><button data-go="pickle">Her best friend, Pickle</button></li>
+      </ul>
+      <button class="st-back" id="pmBack">Back to my garden 🌷</button>
+    </div>
+    <div class="view" data-view="story" hidden>
+      <button class="vback" data-go="main">‹ Back to Pom</button>
+      <h2 class="st-h">Her story</h2>
+      <div class="story">
+        <p>Pom grew from the very first flower in your garden. One spring morning a pink peony puffed open, and out rolled a tiny fluffy pom-pom with big shiny eyes.</p>
+        <p>She has looked after the garden ever since: counting blooms, cheering for every seed, and making sure nobody forgets to drink their water.</p>
+      </div>
+    </div>
+    <div class="view" data-view="likes" hidden>
+      <button class="vback" data-go="main">‹ Back to Pom</button>
+      <h2 class="st-h">Her favourite things</h2>
+      <ul class="bul">
+        <li>Warm cups of tea on rainy days</li>
+        <li>Watching a little sprout turn into a bloom</li>
+        <li>Flower crowns, especially pink ones</li>
+        <li>Cheering really, really loudly (but nicely)</li>
+        <li>Cozy naps in the sunshine</li>
+      </ul>
+    </div>
+    <div class="view" data-view="helps" hidden>
+      <button class="vback" data-go="main">‹ Back to Pom</button>
+      <h2 class="st-h">How she helps you</h2>
+      <ul class="bul">
+        <li>Hops around checking on your tasks</li>
+        <li>Cheers every time you finish something</li>
+        <li>Suggests new tasks that match what you like</li>
+        <li>Tells you how close you are to your daily average</li>
+        <li>Reminds you to drink water and take breaks</li>
+      </ul>
+    </div>
+    <div class="view" data-view="pickle" hidden>
+      <button class="vback" data-go="main">‹ Back to Pom</button>
+      <h2 class="st-h">Her best friend, Pickle</h2>
+      <div class="story">
+        <p>Pickle is loud, goofy and always upside down. Pom rescued him from the hedge the day he tumbled into the garden, and she thinks he's the funniest fluff around, even when he eats her flowers.</p>
+        <p>They have a secret handshake. Nobody has ever seen it, because neither of them has hands.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="intro" id="intro" role="dialog" aria-label="Welcome to Bloom and Do">
+  <button class="skip" id="skip">Skip</button>
+  <div class="istage">
+    <div class="ipom" id="ipom"><div class="ibub" id="ipomBub" hidden></div><div class="ipom-fig" id="ipomFig"></div></div>
+  </div>
+  <div class="ipk" id="ipk"><div class="ipk-fig" id="ipkFig"></div><div class="ibub g" id="ipkBub" hidden></div></div>
+  <button class="st-back" id="igo" hidden>Let's get blooming 🌷</button>
+  <p class="itap" id="itap">Tap to continue</p>
+</div>
+<div class="pk" id="pk" aria-live="polite"><button class="pk-btn" id="pkBtn" aria-label="Pickle, Pom's goofy friend"></button><div class="pk-bub" id="pkBub" hidden></div></div>
+<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo">Undo</button></div>
+
+<div class="login" id="login" hidden>
+  <div class="lcard">
+    <div class="lpom" id="lpom"></div>
+    <h2>Bloom &amp; Do</h2>
+    <p class="lsub" id="lsub">Welcome back, gardener! 🌸</p>
+    <div class="ltabs" id="ltabs"><button type="button" data-mode="in" class="on">Sign in</button><button type="button" data-mode="up">Create account</button></div>
+    <form id="lform">
+      <label id="lnameRow" hidden>Your name<input id="lname" type="text" autocomplete="nickname" maxlength="30"></label>
+      <label id="lemailRow">Email<input id="lemail" type="email" autocomplete="email"></label>
+      <label id="lpassRow">Password<input id="lpass" type="password" autocomplete="current-password" minlength="6"></label>
+      <button class="add" id="lgo" type="submit">Sign in</button>
+    </form>
+    <button class="link" id="lforgot" type="button" style="margin-top:10px">Forgot password?</button>
+    <p class="lmsg" id="lmsg" role="status"></p>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+// ---- Shared drawings ----
+function pomSVG(){
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let fluff='';
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=33+rnd()*4,cx=50+Math.cos(a)*r,cy=52+Math.sin(a)*r*.96;fluff+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8+rnd()*4).toFixed(1)}"/>`}
+  let tufts='';
+  for(let i=0;i<10;i++){const a=rnd()*Math.PI*2,r=20+rnd()*9;tufts+=`<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(48+Math.sin(a)*r).toFixed(1)}" r="${(3+rnd()*3).toFixed(1)}"/>`}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="pom-body">
+    <ellipse cx="50" cy="99" rx="30" ry="4" fill="#e05780" opacity=".12"/>
+    <ellipse cx="38" cy="94" rx="9" ry="5" fill="#f7a8bf"/><ellipse cx="62" cy="94" rx="9" ry="5" fill="#f7a8bf"/>
+    <ellipse cx="11" cy="62" rx="8" ry="10" fill="#ffc2d1" transform="rotate(25 11 62)"/>
+    <g fill="#ffc9d8">${fluff}</g>
+    <circle cx="50" cy="52" r="35" fill="#ffdbe5"/>
+    <g fill="#fff0f5" opacity=".7">${tufts}</g>
+    <ellipse class="arm" cx="89" cy="56" rx="8" ry="11" fill="#ffc2d1"/>
+    <g class="look">
+      <g class="eyes"><ellipse cx="40" cy="50" rx="4.8" ry="6.2" fill="#3a2a30"/><ellipse cx="60" cy="50" rx="4.8" ry="6.2" fill="#3a2a30"/>
+      <circle cx="41.6" cy="47.6" r="1.8" fill="#fff"/><circle cx="61.6" cy="47.6" r="1.8" fill="#fff"/></g>
+      <g class="happy" fill="none" stroke="#3a2a30" stroke-width="2.6" stroke-linecap="round"><path d="M35 51 Q40 45 45 51"/><path d="M55 51 Q60 45 65 51"/></g>
+      <ellipse cx="31" cy="60" rx="6" ry="3.6" fill="#ff7c9c" opacity=".5"/><ellipse cx="69" cy="60" rx="6" ry="3.6" fill="#ff7c9c" opacity=".5"/>
+      <path d="M45.5 59.5 Q50 64.5 54.5 59.5" fill="none" stroke="#3a2a30" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <path d="M44 19 q6 -9 12 0" fill="none" stroke="#7fb069" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="57" cy="15" rx="5" ry="3" fill="#9fd08a" transform="rotate(-25 57 15)"/>
+  </g></svg>`;
+}
+function pickleSVG(){
+  let seed=19;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let fluff='';
+  for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=32+rnd()*5,cx=50+Math.cos(a)*r,cy=52+Math.sin(a)*r*.96;fluff+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(8+rnd()*4).toFixed(1)}"/>`}
+  let tufts='';
+  for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=21+rnd()*8;tufts+=`<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" r="${(3+rnd()*3).toFixed(1)}"/>`}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="39" cy="94" rx="8" ry="5" fill="#86c968"/><ellipse cx="61" cy="94" rx="8" ry="5" fill="#86c968"/>
+    <g fill="#a8e38a">${fluff}</g>
+    <circle cx="50" cy="52" r="34" fill="#cdf2b4"/>
+    <g fill="#e6fad8" opacity=".75">${tufts}</g>
+    <ellipse cx="10" cy="58" rx="7" ry="10" fill="#a8e38a" transform="rotate(-25 10 58)"/><ellipse cx="90" cy="58" rx="7" ry="10" fill="#a8e38a" transform="rotate(25 90 58)"/>
+    <g class="happy" fill="none" stroke="#2b2026" stroke-width="3" stroke-linecap="round"><path d="M30 50 Q38 40 46 50"/><path d="M56 50 Q63 42 70 50"/></g>
+    <g class="eo"><circle cx="38" cy="47" r="10.5" fill="#fff"/><circle cx="63" cy="48" r="8.5" fill="#fff"/>
+    <g class="pupil"><circle cx="39.5" cy="49" r="6" fill="#2b2026"/><circle cx="41.5" cy="46.5" r="2.2" fill="#fff"/><circle cx="37.5" cy="51.5" r="1" fill="#fff"/></g>
+    <g class="pupil b"><circle cx="62" cy="49.5" r="4.8" fill="#2b2026"/><circle cx="63.6" cy="47.6" r="1.8" fill="#fff"/></g></g>
+    <ellipse cx="26" cy="62" rx="6" ry="3.6" fill="#ff8fab" opacity=".55"/><ellipse cx="75" cy="62" rx="6" ry="3.6" fill="#ff8fab" opacity=".55"/>
+    <path d="M42 62 Q50 72 59 62 Z" fill="#6b3341" stroke="#6b3341" stroke-width="1.5" stroke-linejoin="round"/>
+    <ellipse cx="51" cy="66.5" rx="4" ry="2.6" fill="#ff9fb8"/>
+    <path d="M46 19 q-2 -10 4 -12 M50 18 q2 -9 9 -9" fill="none" stroke="#7fb069" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ---- Accounts + cloud saving (Supabase). Without config.js the app runs on this device only. ----
+window.DB=(function(){
+  const cfg=window.BLOOM_CONFIG||{};
+  const online=!!(cfg.supabaseUrl&&cfg.supabaseKey&&!/YOUR_/.test(cfg.supabaseUrl+cfg.supabaseKey));
+  let mem={},prefix='',client=null,user=null,timer=0,pending=false,start=null;
+  const $=id=>document.getElementById(id);
+  const lsGet=k=>{try{return localStorage.getItem(prefix+k)}catch(e){return null}};
+  const lsSet=(k,v)=>{try{localStorage.setItem(prefix+k,v)}catch(e){}};
+  function note(t){const n=$('syncNote');if(n)n.textContent=t}
+  function push(){
+    if(!client||!user)return;
+    client.from('gardens').upsert({user_id:user.id,data:mem,updated_at:new Date().toISOString()}).then(({error})=>{pending=false;note(error?' (not saved, check your internet)':'')});
+  }
+  const api={
+    name:'',online,
+    get(k){return k in mem?mem[k]:lsGet(k)},
+    set(k,v){v=String(v);mem[k]=v;lsSet(k,v);if(user){pending=true;clearTimeout(timer);timer=setTimeout(push,700)}},
+    ready(fn){start=fn;online?boot():fn()},
+    async signOut(){if(pending){clearTimeout(timer);push()}try{await client.auth.signOut()}catch(e){}location.reload()}
+  };
+  addEventListener('pagehide',()=>{if(pending)push()});
+  async function enter(u){
+    user=u;prefix='bloom:'+u.id+':';
+    api.name=(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0];
+    const {data,error}=await client.from('gardens').select('data').eq('user_id',u.id).maybeSingle();
+    if(data&&data.data)mem={...data.data};
+    else if(error)note(' (offline, using saved copy)');
+    $('login').hidden=true;$('acct').hidden=false;$('acctName').textContent=api.name;
+    $('signOut').addEventListener('click',api.signOut);
+    start();
+  }
+  function boot(){
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
+    sc.onload=async()=>{
+      client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+      const recovering=/type=recovery/.test(location.hash);
+      const {data:{session}}=await client.auth.getSession();
+      if(session&&!recovering)return enter(session.user);
+      showLogin(recovering?'reset':'in');
+    };
+    sc.onerror=()=>{showLogin('in');msg('Couldn\'t reach the garden. Check your internet and refresh.')};
+    document.head.appendChild(sc);
+  }
+  let mode='in';
+  function msg(t,ok){const m=$('lmsg');m.textContent=t||'';m.classList.toggle('ok',!!ok)}
+  function setMode(m){
+    mode=m;msg('');
+    $('lnameRow').hidden=m!=='up';$('lemailRow').hidden=m==='reset';$('lpassRow').hidden=m==='forgot';
+    $('lforgot').hidden=m!=='in';$('ltabs').hidden=m==='reset'||m==='forgot';
+    $('lpass').autocomplete=m==='in'?'current-password':'new-password';
+    document.querySelectorAll('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+    $('lgo').textContent={in:'Sign in',up:'Create my garden',forgot:'Send reset link',reset:'Save new password'}[m];
+    $('lsub').textContent={in:'Welcome back, gardener! 🌸',up:'Let\'s plant you a garden of your own 🌱',forgot:'No worries! Pom will email you a link 💌',reset:'Choose a new password 🔑'}[m];
+    if(m==='forgot')$('ltabs').hidden=true;
+  }
+  function showLogin(m){$('lpom').innerHTML=pomSVG();$('login').hidden=false;setMode(m)}
+  const nice=e=>{const t=(e&&e.message)||'';return /Invalid login/i.test(t)?'That email or password doesn\'t match. Try again?':/registered/i.test(t)?'That email already has a garden. Try signing in!':/Password should/i.test(t)?'Your password needs at least 6 characters.':/rate|seconds/i.test(t)?'Too many tries. Wait a minute and try again.':t||'Something went wrong. Try again?'};
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
+    $('lforgot').addEventListener('click',()=>setMode('forgot'));
+    $('lform').addEventListener('submit',async e=>{
+      e.preventDefault();if(!client)return;
+      const email=$('lemail').value.trim(),pass=$('lpass').value,name=$('lname').value.trim();
+      if(mode!=='reset'&&!email)return msg('Pop your email in first 💌');
+      if((mode==='in'||mode==='up'||mode==='reset')&&pass.length<6)return msg('Your password needs at least 6 characters.');
+      if(mode==='up'&&!name)return msg('What should Pom call you?');
+      $('lgo').disabled=true;msg('');
+      const here=location.origin+location.pathname;
+      try{
+        if(mode==='in'){const {data,error}=await client.auth.signInWithPassword({email,password:pass});if(error)throw error;return enter(data.user)}
+        if(mode==='up'){const {data,error}=await client.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:here}});if(error)throw error;
+          if(data.session)return enter(data.user);msg('Almost there! Check your email to confirm, then sign in 💌',true);setTimeout(()=>{const k=mode;setMode('in');msg('Confirmed your email? Sign in here 🌸',true)},4000)}
+        if(mode==='forgot'){const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:here});if(error)throw error;msg('Sent! Check your email for the link 💌',true)}
+        if(mode==='reset'){const {data,error}=await client.auth.updateUser({password:pass});if(error)throw error;history.replaceState(null,'',here);return enter(data.user)}
+      }catch(err){msg(nice(err))}
+      finally{$('lgo').disabled=false}
+    });
+  });
+  return api;
+})();
+</script>
+<script>
+function startApp(){
+const icons=['🌸','🌷','🌼','🍃'];
+for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=icons[i%4];p.style.left=Math.random()*100+'vw';p.style.fontSize=(Math.random()*12+14)+'px';p.style.animationDuration=(Math.random()*8+7)+'s';p.style.animationDelay=(Math.random()*5)+'s';document.body.appendChild(p)}
+
+const KEY='bloomTasks';
+let tasks=[];
+try{const s=DB.get(KEY);if(s){const parsed=JSON.parse(s);if(Array.isArray(parsed))tasks=parsed}}catch(e){}
+
+let filter='all',editing=null,justBloomed=null,undoStack=null,toastTimer=0;
+const $=id=>document.getElementById(id);
+const list=$('list'),bed=$('bed');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save(){try{DB.set(KEY,JSON.stringify(tasks))}catch(e){}}
+function update(){save();render()}
+
+function renderGarden(){
+  const done=tasks.filter(t=>t.completed).concat(routines.filter(r=>r.lastDone===today())),n=done.length;
+  $('gLabel').textContent=`Your Garden: ${n} ${n===1?'Bloom':'Blooms'}`;
+  bed.innerHTML=n
+    ?done.map(t=>`<span class="${t.id===justBloomed?'new':''}" title="${esc(t.text)}">${esc(t.flower)}</span>`).join('')
+    :'<span class="hint">🌱 Complete a task to grow a flower!</span>';
+}
+
+function renderList(){
+  const shown=tasks.filter(t=>filter==='active'?!t.completed:filter==='completed'?t.completed:true);
+  if(!shown.length){list.innerHTML='<li class="empty">No tasks here yet! Time to plant some goals 🌷</li>';return}
+  list.innerHTML=shown.map(t=>t.id===editing
+    ?`<li class="task" data-id="${t.id}"><span class="chk">${t.completed?esc(t.flower):'🌱'}</span><input type="text" class="edit-in" value="${esc(t.text)}" maxlength="120" aria-label="Rename task"><button class="del" data-act="save" aria-label="Save">✓</button></li>`
+    :`<li class="task ${t.completed?'done':''}" data-id="${t.id}">
+        <button class="tog" data-act="toggle" aria-pressed="${t.completed}" title="Tap to bloom · double-click to rename"><span class="chk">${t.completed?esc(t.flower):'🌱'}</span><span class="txt">${esc(t.text)}</span></button>
+        <button class="del" data-act="del" aria-label="Delete">✕</button>
+      </li>`).join('');
+  if(editing!==null){const inp=list.querySelector('.edit-in');if(inp){inp.focus();inp.select()}}
+}
+
+function render(){renderGarden();renderList();justBloomed=null}
+
+function toast(msg,snapshot){
+  undoStack=snapshot;if(snapshot)rUndo=null;$('toastMsg').textContent=msg;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoStack=null},5000);
+}
+
+function commitEdit(id){
+  const inp=list.querySelector('.edit-in');const v=inp?inp.value.trim():'';
+  if(v)tasks=tasks.map(t=>t.id===id?{...t,text:v}:t);
+  editing=null;update();
+}
+
+let clickTimer=0;
+list.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const id=Number(btn.closest('li').dataset.id),act=btn.dataset.act;
+  if(act==='toggle'){
+    if(e.detail>1)return;
+    clearTimeout(clickTimer);
+    clickTimer=setTimeout(()=>{
+      const t=tasks.find(x=>x.id===id);if(t&&!t.completed)justBloomed=id;if(t)logDone(!t.completed,id,t.flower,'t');
+      tasks=tasks.map(x=>x.id===id?{...x,completed:!x.completed}:x);update();
+    },e.detail===0?0:220);
+  }else if(act==='del'){
+    const before=tasks.slice(),t=tasks.find(x=>x.id===id);
+    tasks=tasks.filter(x=>x.id!==id);update();toast(`Removed “${t.text}”`,before);
+  }else if(act==='save'){commitEdit(id)}
+});
+list.addEventListener('dblclick',e=>{
+  const btn=e.target.closest('[data-act=toggle]');if(!btn)return;
+  clearTimeout(clickTimer);editing=Number(btn.closest('li').dataset.id);renderList();
+});
+list.addEventListener('keydown',e=>{
+  if(!e.target.classList.contains('edit-in'))return;
+  const id=Number(e.target.closest('li').dataset.id);
+  if(e.key==='Enter'){e.preventDefault();commitEdit(id)}
+  if(e.key==='Escape'){editing=null;renderList()}
+});
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const txt=$('task').value.trim();if(!txt)return;
+  tasks.unshift({id:Date.now(),text:txt,flower:$('flower').value,completed:false});
+  $('task').value='';update();
+});
+
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.fb');if(!b)return;
+  document.querySelectorAll('.fb').forEach(x=>x.classList.toggle('on',x===b));
+  filter=b.dataset.f;editing=null;renderList();
+});
+
+$('undo').addEventListener('click',()=>{
+  if(undoStack){tasks=undoStack;undoStack=null;update()}
+  $('toast').hidden=true;
+});
+
+// ---- Everyday routines ----
+const RKEY='bloomRoutines';
+const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ORDER=[1,2,3,4,5,6,0];
+const PRESETS={daily:[0,1,2,3,4,5,6],weekdays:[1,2,3,4,5],weekends:[0,6]};
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+let routines=[
+  {id:101,text:'Drink 8 glasses of water',flower:'🌼',days:PRESETS.daily,lastDone:null},
+  {id:102,text:'Skincare routine',flower:'🌸',days:PRESETS.daily,lastDone:null},
+  {id:103,text:'Morning walk',flower:'🌻',days:PRESETS.weekdays,lastDone:null},
+  {id:104,text:'Big tidy-up',flower:'🌷',days:PRESETS.weekends,lastDone:null}
+];
+try{const s=DB.get(RKEY);if(s){const p=JSON.parse(s);if(Array.isArray(p))routines=p}}catch(e){}
+let rEditing=null,formDays=PRESETS.daily.slice();
+
+function repeatLabel(days){
+  const k=[...days].sort().join();
+  for(const [name,d] of Object.entries(PRESETS))if([...d].sort().join()===k)return {daily:'Every day',weekdays:'Weekdays',weekends:'Weekends'}[name];
+  return ORDER.filter(d=>days.includes(d)).map(d=>DAY_NAMES[d]).join(', ')||'Never';
+}
+function saveR(){try{DB.set(RKEY,JSON.stringify(routines))}catch(e){}}
+function rItem(r,showDays){
+  const done=r.lastDone===today();
+  return `<li class="task ${done?'done':''}" data-rid="${r.id}">
+    <button class="tog" data-ract="toggle" aria-pressed="${done}"><span class="chk">${done?esc(r.flower):'🌱'}</span><span><span class="txt">${esc(r.text)}</span>${showDays?`<span class="r-meta">${esc(repeatLabel(r.days))}</span>`:''}</span></button>
+  </li>`;
+}
+function renderRoutines(){
+  const dow=new Date().getDay();
+  $('rDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const due=routines.filter(r=>r.days.includes(dow)),rest=routines.filter(r=>!r.days.includes(dow));
+  const nDone=due.filter(r=>r.lastDone===today()).length;
+  $('rProg').textContent=due.length?(nDone===due.length?`All ${due.length} done today! 🌸`:`${nDone} of ${due.length} done today`):'';
+  $('rList').innerHTML=due.length?due.map(r=>rItem(r,false)).join(''):`<li class="r-empty">${routines.length?'Nothing scheduled today. Enjoy the rest 🌿':'No routines yet. Tap '+$('gear').innerHTML.replace('width="22" height="22"','width="18" height="18" class="gi"')+' to add one.'}</li>`;
+  $('rRestWrap').hidden=!rest.length;
+  $('rRestSum').textContent=`Resting today (${rest.length})`;
+  $('rRest').innerHTML=rest.map(r=>`<li class="task"><span class="tog" style="cursor:default"><span class="chk">💤</span><span><span class="txt">${esc(r.text)}</span><span class="r-meta">${esc(repeatLabel(r.days))}</span></span></span></li>`).join('');
+  $('rAll').innerHTML=routines.length?routines.map(r=>`<li class="task" data-rid="${r.id}">
+      <span class="tog" style="cursor:default"><span class="chk">${esc(r.flower)}</span><span><span class="txt">${esc(r.text)}</span><span class="r-meta">${esc(repeatLabel(r.days))}</span></span></span>
+      <button class="ed" data-ract="edit" aria-label="Edit">✎</button><button class="del" data-ract="del" aria-label="Delete">✕</button></li>`).join('')
+    :'<li class="r-empty">No routines yet. Add one above 🌱</li>';
+  renderDays();
+}
+function renderDays(){
+  $('rDays').innerHTML=ORDER.map(d=>`<button type="button" class="day ${formDays.includes(d)?'on':''}" data-d="${d}" aria-pressed="${formDays.includes(d)}">${DAY_NAMES[d][0]}</button>`).join('');
+}
+function syncRepeatSelect(){
+  const k=[...formDays].sort().join();
+  $('rRepeat').value=Object.keys(PRESETS).find(n=>[...PRESETS[n]].sort().join()===k)||'custom';
+}
+function resetForm(){
+  rEditing=null;formDays=PRESETS.daily.slice();$('rText').value='';$('rRepeat').value='daily';
+  $('rSave').textContent='Add routine';$('rFormTitle').textContent='New routine';$('rCancel').hidden=true;renderDays();
+}
+function updateR(){saveR();renderRoutines();renderGarden()}
+
+$('gear').addEventListener('click',()=>{const open=$('rSettings').hidden;$('rSettings').hidden=!open;$('rToday').hidden=open;if(!open)resetForm()});
+$('rBack').addEventListener('click',()=>{$('rSettings').hidden=true;$('rToday').hidden=false;resetForm()});
+$('rRepeat').addEventListener('change',e=>{if(PRESETS[e.target.value])formDays=PRESETS[e.target.value].slice();renderDays()});
+$('rDays').addEventListener('click',e=>{
+  const b=e.target.closest('.day');if(!b)return;const d=Number(b.dataset.d);
+  formDays=formDays.includes(d)?formDays.filter(x=>x!==d):formDays.concat(d);syncRepeatSelect();renderDays();
+});
+$('rForm').addEventListener('submit',e=>{
+  e.preventDefault();const txt=$('rText').value.trim();if(!txt)return;
+  if(!formDays.length){$('rFormTitle').textContent='Pick at least one day 🌷';return}
+  const data={text:txt,flower:$('rFlower').value,days:formDays.slice()};
+  if(rEditing)routines=routines.map(r=>r.id===rEditing?{...r,...data}:r);
+  else routines.push({id:Date.now(),...data,lastDone:null});
+  resetForm();updateR();
+});
+$('rCancel').addEventListener('click',resetForm);
+document.querySelector('.side').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ract]');if(!b)return;
+  const id=Number(b.closest('li').dataset.rid),act=b.dataset.ract,r=routines.find(x=>x.id===id);if(!r)return;
+  if(act==='toggle'){
+    if(r.lastDone!==today())justBloomed=id;logDone(r.lastDone!==today(),id,r.flower,'r');
+    routines=routines.map(x=>x.id===id?{...x,lastDone:x.lastDone===today()?null:today()}:x);updateR();justBloomed=null;
+  }else if(act==='edit'){
+    rEditing=id;formDays=r.days.slice();$('rText').value=r.text;$('rFlower').value=r.flower;syncRepeatSelect();
+    $('rSave').textContent='Save changes';$('rFormTitle').textContent='Edit routine';$('rCancel').hidden=false;renderDays();$('rText').focus();
+  }else if(act==='del'){
+    const before=routines.slice();routines=routines.filter(x=>x.id!==id);updateR();
+    toast(`Removed “${r.text}”`,null);rUndo=before;
+  }
+});
+let rUndo=null;
+$('undo').addEventListener('click',()=>{if(rUndo){routines=rUndo;rUndo=null;updateR()}});
+// refresh when the day changes (e.g. app left open overnight)
+let lastDay=today();
+setInterval(()=>{if(today()!==lastDay){lastDay=today();renderRoutines();renderGarden()}},60000);
+renderRoutines();
+
+// ---- Stats ----
+const LKEY='bloomLog';
+const noPage=()=>$('stWrap').hidden&&$('pkPage').hidden&&$('pmPage').hidden&&$('intro').hidden;
+const onIntroDone=[];
+function showHome(v){['pom','leafBtn','pkCorner','pmCorner'].forEach(id=>$(id).hidden=!v);if(!v)pickleUp(true)}
+function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function keyTime(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()}
+let log=null;
+try{const s=DB.get(LKEY);if(s){const p=JSON.parse(s);if(Array.isArray(p))log=p}}catch(e){}
+if(!log)log=tasks.filter(t=>t.completed).map(t=>({id:t.id,d:today(),f:t.flower,k:'t'})).concat(routines.filter(r=>r.lastDone===today()).map(r=>({id:r.id,d:today(),f:r.flower,k:'r'})));
+function saveLog(){try{DB.set(LKEY,JSON.stringify(log))}catch(e){}}
+function logDone(add,id,f,k){
+  if(add)log.push({id,d:today(),f,k});
+  else{for(let i=log.length-1;i>=0;i--)if(log[i].id===id&&log[i].d===today()){log.splice(i,1);break}}
+  saveLog();
+  if(add)setTimeout(()=>pomCheer(k),350);
+  if(add&&info().n%2===0)setTimeout(pickleVisit,3000);
+}
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function info(){
+  const td=today(),n=log.filter(e=>e.d===td).length;
+  const past=log.filter(e=>e.d!==td);
+  let avg=null;
+  if(past.length){
+    const first=Math.min(...past.map(e=>keyTime(e.d)));
+    const days=Math.max(1,Math.round((keyTime(td)-first)/864e5));
+    avg=Math.round(past.length/days*10)/10;
+  }
+  return {n,avg,td};
+}
+function mood(){
+  const {n,avg}=info();
+  if(avg===null)return n
+    ?{kick:'Day one',h:'Amazing first day! 🎉',p:`You've grown <b>${plural(n,'bloom')}</b> today. Tomorrow, today becomes your average to beat.`,pom:`${plural(n,'bloom')} on day one! Tomorrow we try to beat it 💪`}
+    :{kick:'Day one',h:'Welcome to your garden!',p:`Finish your first task to grow your very first bloom. I'll keep track of everything for you.`,pom:`Hi, I'm Pom! Finish a task and I'll cheer SO loud 🎀`};
+  if(n>0&&n>=avg){
+    const diff=Math.round((n-avg)*10)/10;
+    return {kick:'Look at you go',h:'Congratulations! 🎉',p:`You've grown <b>${plural(n,'bloom')}</b> today. ${diff>0?`That's <b>${fmt(diff)} above</b> your daily average of ${fmt(avg)}.`:`That's right on your daily average of ${fmt(avg)}.`} Your garden is so proud of you.`,pom:diff>0?`You beat your average! I'm doing happy bounces 🥳`:`You matched your average! Yay!`};
+  }
+  const left=Math.max(1,Math.ceil(avg-n));
+  return {kick:'Little by little',h:n?'Keep going, you\'ve got this! 🌱':'A fresh day to bloom 🌱',p:`You've grown <b>${plural(n,'bloom')}</b> today. Just <b>${left} more</b> to reach your daily average of ${fmt(avg)}. One small task is all it takes.`,pom:`Just ${left} more to reach your average. You can do it! 🌷`};
+}
+function renderStats(){
+  const {n,avg,td}=info(),m=mood();
+  $('stKick').textContent=m.kick;$('stH').textContent=m.h;$('stP').innerHTML=m.p;
+  $('stFl').textContent=log.filter(e=>e.d===td).map(e=>e.f).join('');
+  const days=[];for(let i=13;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=dayKey(x);days.push({l:i===0?'Today':'SMTWTFS'[x.getDay()],n:log.filter(e=>e.d===k).length,now:i===0})}
+  const max=Math.max(1,avg||0,...days.map(d=>d.n))*1.1;
+  $('stNote').textContent=avg===null?'Your average line appears after your first full day.':`Dashed line is your daily average: ${fmt(avg)} blooms.`;
+  $('stPlot').innerHTML=days.map(d=>`<div class="bcol ${d.now?'now':''}"><em>${d.n||''}</em><i style="height:0" data-h="${d.n/max*100}"></i></div>`).join('')
+    +(avg!==null?`<div class="avg" style="bottom:${avg/max*(210-24)}px"><span>avg ${fmt(avg)}</span></div>`:'');
+  $('stX2').innerHTML=days.map(d=>`<span class="${d.now?'now':''}">${d.now?'★':d.l}</span>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#stPlot i').forEach(i=>i.style.height=i.dataset.h+'%')));
+  const set=new Set(log.map(e=>e.d));
+  let streak=0;const d=new Date();if(!set.has(td))d.setDate(d.getDate()-1);
+  while(set.has(dayKey(d))){streak++;d.setDate(d.getDate()-1)}
+  const perDay={};log.forEach(e=>perDay[e.d]=(perDay[e.d]||0)+1);
+  const best=Math.max(0,...Object.values(perDay));
+  const dow=new Date().getDay(),due=routines.filter(r=>r.days.includes(dow)),rDone=due.filter(r=>r.lastDone===td).length;
+  const counts={};log.forEach(e=>counts[e.f]=(counts[e.f]||0)+1);
+  const fav=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  const facts=[
+    ['🌸',`<b>${log.length}</b> ${log.length===1?'bloom':'blooms'} grown all time`],
+    ['🌞',`<b>${streak}</b> day streak${streak>1?', keep it alive!':''}`],
+    ['🏆',`<b>${best}</b> blooms on your best day`],
+    ['🌿',due.length?`<b>${rDone} of ${due.length}</b> routines done today`:`No routines due today`],
+    ['🌱',`<b>${tasks.filter(t=>!t.completed).length}</b> tasks still sprouting`],
+    ['💐',fav?`Favourite flower: <b>${fav[0]}</b> grown ${fav[1]}×`:`Your favourite flower will show up here`]
+  ];
+  $('stFacts').innerHTML=facts.map(f=>`<li><span class="fe">${f[0]}</span><span>${f[1]}</span></li>`).join('');
+}
+function openStats(){
+  renderStats();$('stWrap').hidden=false;showHome(false);
+  const sp=$('stPom');sp.classList.remove('waving');void sp.offsetWidth;sp.classList.add('waving');$('stX').focus();
+}
+function closeStats(){$('stWrap').hidden=true;showHome(true);$('leafBtn').focus()}
+$('leafBtn').addEventListener('click',openStats);
+$('stX').addEventListener('click',closeStats);
+$('stBack').addEventListener('click',closeStats);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('stWrap').hidden)closeStats();else if(!$('pkPage').hidden)closePk();else if(!$('pmPage').hidden)closePm()}});
+
+// ---- Pom ----
+const pom=$('pom'),bubble=$('bubble');
+pom.insertAdjacentHTML('beforeend',pomSVG());
+$('stPom').innerHTML=pomSVG();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pomX=110,pomY=innerHeight-100,bubbleTimer=0,walkTimer=0,pomBusy=false;
+function placeBubble(){
+  const w=innerWidth;bubble.classList.toggle('al',pomX<120);bubble.classList.toggle('ar',pomX>w-200);bubble.classList.toggle('below',pomY<140);
+}
+function moveTo(x,y=pomY){
+  x=Math.max(10,Math.min(innerWidth-88,x));y=Math.max(10,Math.min(innerHeight-92,y));
+  pom.classList.remove('face-l','face-r');pom.classList.add(x<pomX?'face-l':'face-r');
+  const far=Math.hypot(x-pomX,y-pomY)>8;
+  pomX=x;pomY=y;placeBubble();
+  pom.style.transform=`translate(${x}px,${y}px)`;
+  if(!calm&&far){pom.classList.add('walking');clearTimeout(walkTimer);walkTimer=setTimeout(()=>{pom.classList.remove('walking','face-l','face-r')},2600)}
+}
+function wave(){pom.classList.remove('waving');void pom.offsetWidth;pom.classList.add('waving')}
+function say(t,ms=4200){
+  bubble.textContent=t;bubble.hidden=false;placeBubble();wave();
+  clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.hidden=true,ms);
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const recent={};
+function fresh(key,a){const used=recent[key]||(recent[key]=[]);let opts=a.filter(x=>!used.includes(x));if(!opts.length){used.length=0;opts=a}const x=pick(opts);used.push(x);if(used.length>Math.floor(a.length*.7))used.shift();return x}
+function pomCheer(k){
+  const {n,avg}=info();
+  if(avg!==null&&n===Math.ceil(avg)&&n>0){burst(pomX+39,pomY+39);}
+  if(avg!==null&&n===Math.ceil(avg)&&n>0)return say(`That's your average reached! 🎉 Anything more is bonus blooms!`);
+  if(avg!==null&&n>avg)return say(pick([`${n} today! You're above your average 🌟`,`Woohoo, bonus bloom! ${n} today 🌸`,`Look at your garden go! ${n} blooms 💐`]));
+  if(k==='r')return say(pick(['Routine done! Little habits, big gardens ✨','Another routine bloomed! So steady 🌿','Ticked! Your future self says thank you 💗']));
+  say(pick([`Yay! That's ${plural(n,'bloom')} today 🌸`,'You did it! *happy bounce*','A new flower! I love it here 🌼','Great job! Keep that energy 💪']));
+}
+const idleLines=()=>{
+  const {n,avg}=info(),open=tasks.filter(t=>!t.completed).length;
+  const lines=['Remember to sip some water 💧','Proud of you for showing up today 💗','Tiny steps still grow flowers 🌱','Tap the leaf to see how you\'re doing 🍃'];
+  if(avg!==null&&n<avg)lines.push(`Only ${Math.max(1,Math.ceil(avg-n))} more to hit your average!`);
+  if(open)lines.push(`${plural(open,'seed')} waiting to bloom. Pick an easy one?`);
+  else lines.push('Everything\'s bloomed! Time for a cozy break ☕');
+  return lines;
+};
+pom.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pom.click()}});
+pom.addEventListener('click',e=>{if(e.target.closest('.sug'))return;say(pick(idleLines().concat(['Hehe, that tickles! 🎀','Hi hi! I\'m Pom 👋'])))});
+$('form').addEventListener('submit',()=>setTimeout(()=>say(pick(['Ooh, a new seed! 🌱','Planted! I\'ll keep it company','Ready to grow! You\'ve got this 💪'])),50));
+moveTo(pomX,pomY);
+const short=s=>s.length>22?s.slice(0,21)+'…':s;
+function inspect(){
+  const items=[...document.querySelectorAll('#list li.task,#rList li.task')].filter(el=>{const r=el.getBoundingClientRect();return r.top>40&&r.bottom<innerHeight-20});
+  const garden=document.querySelector('.garden');
+  const pickEl=items.length&&Math.random()<.75?pick(items):garden;
+  const r=pickEl.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight)return false;
+  moveTo(r.right-56,r.top-54);
+  let line;
+  if(pickEl===garden){const {n}=info();line=n?pick([`Counting blooms... ${n}! 🌼`,`Your garden smells lovely today 🌸`,`${plural(n,'flower')}! I'm so proud`]):'The garden\'s waiting for its first flower 🌱'}
+  else{
+    const txt=short(pickEl.querySelector('.txt').textContent),done=pickEl.classList.contains('done'),isR=pickEl.closest('#rList');
+    line=done?pick([`"${txt}" bloomed! Love it 🌸`,`Checking "${txt}"... done ✔️`,`Ooh, you did "${txt}"! 💗`])
+      :isR?pick([`"${txt}" is on today's list 🌿`,`Don't forget "${txt}"! 💗`,`"${txt}"... easy peasy?`])
+      :pick([`Hmm, "${txt}"... you've got this! 💪`,`"${txt}" is sprouting 🌱`,`Maybe "${txt}" next? 👀`]);
+  }
+  setTimeout(()=>{if(noPage())say(line)},calm?200:2600);
+  return true;
+}
+function roam(){
+  moveTo(20+Math.random()*(innerWidth-110),60+Math.random()*(innerHeight-160));
+  if(Math.random()<.6)setTimeout(()=>{if(noPage()&&bubble.hidden)say(pick(idleLines()))},calm?200:2600);
+}
+setInterval(()=>{
+  if(!noPage()||document.hidden||!bubble.hidden)return;
+  if(document.activeElement&&document.activeElement.matches('input,select')&&Math.random()<.7)return;
+  if(Math.random()<.6&&inspect())return;
+  roam();
+},6000);
+addEventListener('resize',()=>moveTo(pomX,pomY));
+
+// ---- Pickle ----
+const pk=$('pk'),pkBub=$('pkBub');
+$('pkBtn').innerHTML=pickleSVG();
+let pkBusy=false,pkTimers=[],pkX=0;
+function pkLater(fn,ms){pkTimers.push(setTimeout(fn,ms))}
+function pkSay(t){pkBub.textContent=t;pkBub.hidden=false;pkBub.classList.toggle('al',pkX<140);pkBub.classList.toggle('ar',pkX>innerWidth-220)}
+function pickleUp(quiet){
+  pkTimers.forEach(clearTimeout);pkTimers=[];
+  const was=pkBusy;pk.classList.remove('down','spin');pkBub.hidden=true;pkBusy=false;
+  if(was&&!quiet&&Math.random()<.6)setTimeout(()=>say(pick(['Sorry about Pickle. He means well 😅','Pickle! Inside voice! 🙈','That\'s my best friend Pickle. Very... energetic 💚','Pickle has had too much sunshine again ☀️'])),1400);
+}
+function pickleVisit(){
+  if(pkBusy||!noPage()||document.hidden)return;
+  pkBusy=true;
+  pkX=Math.max(16,Math.min(innerWidth-96,innerWidth*(.15+Math.random()*.7)));
+  pk.style.setProperty('--x',pkX+'px');pk.style.setProperty('--y',(Math.random()*40-14)+'px');
+  pk.classList.add('down');
+  const {n,avg}=info(),open=tasks.filter(t=>!t.completed).length;
+  pkLater(()=>pkSay(fresh('q',['HOW MANY TASKS HAVE YOU DONE TODAY?? TELL ME!! 🤪','PSST. HEY. HOW MANY BLOOMS?? I NEED TO KNOW!!','HELLO FROM UPSIDE DOWN!! HOW MANY TASKS?? QUICK QUICK','KNOCK KNOCK!! WHO\'S THERE?? YOUR TASK COUNT!!','REPORT, GARDENER!! HOW MANY BLOOMS SO FAR?? 🫡','I SMELL FLOWERS... HOW MANY DID YOU GROW?? 👃','BREAKING NEWS!! ...I FORGOT THE NEWS. HOW MANY TASKS??','POP QUIZ!! HOW MANY TASKS TODAY?? NO PEEKING!!','DID SOMEBODY SAY TASKS?? NOBODY? WELL I DID!! HOW MANY??'])),1000);
+  const left=avg===null?0:Math.max(1,Math.ceil(avg-n));
+  let ans;
+  if(!n)ans=fresh('zero',["ZERO?! THAT'S OK!! ZERO IS JUST A VERY ROUND NUMBER 🌱","NONE YET?! I BELIEVE IN YOU SO HARD MY EYES ARE WOBBLING 👀","ZERO!! AN EMPTY GARDEN!! SO MUCH ROOM FOR FLOWERS!!","NOTHING YET? PICK THE TINIEST ONE. LIKE, TINY TINY 🤏","0!! THE GARDEN IS WAITING... PATIENTLY... OK NOT PATIENTLY 😤","ZERO?? MY FAVOURITE NUMBER TO BEAT!! GO GO!!"]);
+  else if(avg!==null&&n>=5&&n>=avg*1.5||avg===null&&n>=5)ans=fresh('wow',[`${n}?!?! WOW. I DIDN'T THINK YOU COULD DO SO GOOD!! I'M SHOOK 🥒✨`,`${n} TASKS?!?! WHO ARE YOU?? A GARDEN WIZARD?? 🧙`,`${n}!!! I HAVE TO LIE DOWN. ...WAIT I'M ALREADY UPSIDE DOWN 😵`,`${n}?!?! I'M CALLING ALL THE BEES. THIS IS A BEE-G DEAL 🐝`,`${n}!!! POM IS CRYING HAPPY TEARS. I AM ALSO CRYING. WE ARE A PUDDLE 💦`]);
+  else if(avg===null)ans=fresh('d1',[`${n}!! FIRST DAY AND ALREADY BLOOMING?! 🌸`,`${n}!! I'M WRITING THIS DOWN. ...I DON'T HAVE A PEN 🖊️`,`${n}!!! THE FLOWERS ARE DOING A LITTLE DANCE 💃`,`${n}!! THAT'S ${n} MORE THAN ME. I JUST HUNG HERE ALL DAY 🙃`,`${n} ${n===1?'BLOOM':'BLOOMS'}?! YOU'RE A NATURAL!! 🌿`,`${n}!! I TOLD POM YOU'D DO IT. POM SAID "OBVIOUSLY" 💗`]);
+  else if(n>=avg)ans=fresh('up',[`${n}?!?! ABOVE AVERAGE!! *SCREAMS IN GREEN* 🥒`,`${n}!!! I'M TELLING EVERY FLOWER IN THE GARDEN!! 🌸🌸🌸`,`${n}!! YOUR AVERAGE IS QUAKING RIGHT NOW 😱`,`${n}?? HIGH FIVE!! ...I DON'T HAVE HANDS. HIGH LEAF!! 🍃`,`${n}!! NEW RULE: YOU'RE IN CHARGE OF THE WHOLE GARDEN 👑`,`${n}!!! I'M DOING CARTWHEELS. UPSIDE-DOWN CARTWHEELS 🤸`]);
+  else ans=fresh('down',[`${n}!! ONLY ${left} MORE FOR YOUR AVERAGE. GO GO GO!! 🏃`,`${n}! NICE!! ${left} MORE AND I'LL DO A BACKFLIP 🤸`,`${n} SO FAR!! ${left} MORE TO GO. I'LL HOLD YOUR SNACKS 🍪`,`${n}!! THE GARDEN WANTS ${left} MORE. IT TOLD ME. WE'RE CLOSE 🌷`,`${n}!! ALMOST THERE. ${left} MORE. I'M CHEERING SO HARD I'M SWINGING 💚`,`${n}! ${left} MORE TINY TASKS AND YOU BEAT YESTERDAY-YOU!! 💪`]);
+  if(open>4&&Math.random()<.3)ans=fresh('jungle',[`${open} SEEDS STILL SPROUTING?! THAT'S A JUNGLE!! PICK ONE!! 🌿`,`${open} SPROUTS?! I'M LOST IN HERE. HELP. DO ONE 🌱`]);
+  pkLater(()=>pkSay(ans),3800);
+  pkLater(()=>pickleUp(),8200);
+}
+let taps=0,tapTimer=0;
+function pkStay(ms){pkTimers.forEach(clearTimeout);pkTimers=[];pkLater(()=>pickleUp(),ms)}
+function pkAnim(c,ms){pk.classList.remove('spin','giggle','looking');void pk.offsetWidth;pk.classList.add(c);setTimeout(()=>pk.classList.remove(c),ms)}
+$('pkBtn').addEventListener('click',()=>{
+  if(!pkBusy)return;
+  taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,900);
+  if(taps>=3){
+    taps=0;pkAnim('giggle',1500);
+    pkSay(fresh('gig',['HEHEHEHEHE STOP IT TICKLES!! 🤭','HIHIHIHI NOT THE BELLY!! 😂','*SNORT* HEHEHE THAT WAS MY GIGGLE SPOT 🤣','HEEHEE OKAY OKAY YOU WIN!! 🙈','AHAHA I\'M GONNA FALL OFF THE CEILING 😆']));
+    return pkStay(5000);
+  }
+  if(taps===1)pkAnim('spin',800);
+  pkSay(fresh('tap',['WHEEEEE!!','I\'M NOT UPSIDE DOWN, YOU ARE 🙃','DON\'T TELL POM I ATE A FLOWER','BLOOM BLOOM BLOOM BLOOM 🌸','MY BLOOD IS 90% PICKLE JUICE','AGAIN!! AGAIN!!','I CAN SEE YOUR HOUSE FROM HERE 🏠','BOOP RECEIVED. BOOP RETURNED. *BOOP* 👉','I\'M FLUFFY AND I KNOW IT 💅','IS THAT A NEW SHIRT?? VERY NICE 👕','FUN FACT: PICKLES CAN\'T WHISTLE. *PFFFT* SEE?','DID YOU KNOW I\'M 3 FEET TALL? WAIT, I HAVE NO FEET','I DREAMT I WAS A CUCUMBER. SPOOKY 🥒','HEY! THAT\'S MY GOOD SIDE!! ...ALL MY SIDES ARE GOOD','SECRET: POM SNORES. CUTELY. 😴']));
+  pkStay(4500);
+});
+let circ={a:0,last:null,t:0};
+function lookAround(){
+  pkAnim('looking',2000);
+  pkSay(fresh('look',['WHOA!! WHERE DID EVERYONE GO?? 👀','ARE YOU DRAWING CIRCLES AROUND ME?? I\'M DIZZY 😵‍💫','LEFT... RIGHT... UP?? EVERYTHING IS UPSIDE DOWN!!','DO IT AGAIN!! NO WAIT, MY EYES 🌀','WHO\'S THERE?? IS IT A BEE?? IS IT POM?? 🐝','I SAW SOMETHING!! ...IT WAS YOUR FINGER 👆']));
+  pkStay(4800);
+}
+document.addEventListener('pointermove',e=>{
+  if(!pkBusy||pk.classList.contains('looking'))return;
+  const r=$('pkBtn').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);
+  if(d<25||d>230){circ.a=0;circ.last=null;return}
+  const ang=Math.atan2(dy,dx),now=performance.now();
+  if(circ.last!==null&&now-circ.t<500){let da=ang-circ.last;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;circ.a+=da}else circ.a=0;
+  circ.last=ang;circ.t=now;
+  if(Math.abs(circ.a)>Math.PI*1.8){circ.a=0;circ.last=null;lookAround()}
+});
+function burst(x,y){
+  if(calm)return;
+  const fl=['🌸','🌷','🌼','🌻','🌺','✨','💗'];
+  for(let i=0;i<16;i++){
+    const e=document.createElement('span');e.className='pop-petal';e.textContent=fl[i%fl.length];
+    const a=Math.random()*Math.PI*2,d=70+Math.random()*90;
+    e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',(Math.sin(a)*d-60)+'px');e.style.setProperty('--r',(Math.random()*360-180)+'deg');
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1400);
+  }
+}
+onIntroDone.push(()=>setTimeout(pickleVisit,7000));
+setInterval(pickleVisit,26000);
+
+// ---- Pom's personal suggestions ----
+const CATS=[
+  {label:'art',k:['art','draw','paint','sketch','craft','doodle','colour','color','sew','knit','crochet'],s:['Make a little craft','Do a 10-minute doodle','Paint something tiny','Make a friendship bracelet','Sort your art supplies','Make a card for someone']},
+  {label:'tidying',k:['clean','tidy','laundry','dishes','vacuum','wash','declutter','bin'],s:['Tidy one drawer with music on','Wipe down your desk','Change your bedsheets','Light a candle after cleaning']},
+  {label:'studying',k:['study','homework','essay','revise','revision','exam','assignment','class','lesson','test'],s:['Take a 5-minute brain break','Make some flashcards','Tidy your study space','Make a study playlist']},
+  {label:'moving',k:['walk','run','gym','yoga','stretch','exercise','workout','dance','swim','bike'],s:['Drink a big glass of water','Do a 5-minute stretch','Have a dance break','Go for a little walk outside']},
+  {label:'cooking',k:['cook','bake','lunch','dinner','breakfast','groceries','shop','meal','recipe'],s:['Bake something cozy','Plan tomorrow\'s lunch','Try a new recipe','Make a fancy snack plate']},
+  {label:'self-care',k:['skincare','bath','shower','nap','meditate','journal','tea','nails','hair','sleep'],s:['Write 3 happy things in a journal','Make a cozy cup of tea','Paint your nails','Have an early night']},
+  {label:'your people',k:['mum','mom','dad','call','text','friend','email','grandma','grandpa','nan','sister','brother','reply','message'],s:['Send someone a sweet message','Plan a hangout with a friend','Write a little thank-you note','Share a cute photo with family']},
+  {label:'plants',k:['water','plant','garden','flower','seed'],s:['Re-pot a little plant','Pick some flowers for your room','Mist your plants']},
+  {label:'music',k:['music','piano','guitar','sing','practice','violin','song'],s:['Make a new playlist','Learn one new song','Have a 5-minute jam']},
+  {label:'reading',k:['read','book','library','chapter'],s:['Read one more chapter','Visit the library','Make a cozy reading nook']}
+];
+function catFor(text){const t=text.toLowerCase();return CATS.find(c=>c.k.some(w=>new RegExp('\\b'+w).test(t)))}
+function suggest(fromText){
+  const have=new Set(tasks.map(t=>t.text.toLowerCase()));
+  let cat=fromText?catFor(fromText):null;
+  if(!cat){const found=tasks.slice(0,8).map(t=>catFor(t.text)).filter(Boolean);cat=found.length?pick(found):null}
+  let opts,line;
+  if(cat){opts=cat.s.filter(x=>!have.has(x.toLowerCase()));if(!opts.length)return false;const sug=pick(opts);line=fresh('sugl',[`Since you're doing ${cat.label}, maybe "${sug}"? 💡`,`Ooh, you like ${cat.label}! How about "${sug}"?`,`Idea! "${sug}". Very ${cat.label}-y 🌸`]);return sayAction(line,sug)}
+  opts=['Drink a glass of water','Step outside for 5 minutes','Put on your favourite song','Make your bed'].filter(x=>!have.has(x.toLowerCase()));
+  if(!opts.length)return false;const sug=pick(opts);return sayAction(`Little idea: "${sug}"? 🌱`,sug);
+}
+function sayAction(t,sug){
+  bubble.innerHTML='';const sp=document.createElement('span');sp.textContent=t;
+  const b=document.createElement('button');b.className='sug';b.textContent='+ Plant it';
+  b.addEventListener('click',e=>{e.stopPropagation();tasks.unshift({id:Date.now(),text:sug,flower:pick(['🌸','🌷','🌻','🌼','🌺']),completed:false});update();say('Planted! Good luck 🌱')});
+  bubble.append(sp,b);bubble.hidden=false;placeBubble();wave();
+  clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.hidden=true,9000);
+  return true;
+}
+function trySuggest(txt,n=0){if(noPage()&&bubble.hidden)suggest(txt);else if(n<8)setTimeout(()=>trySuggest(txt,n+1),1200)}
+$('form').addEventListener('submit',()=>{const txt=tasks[0]&&tasks[0].text;if(catFor(txt||'')||Math.random()<.4)setTimeout(()=>trySuggest(txt),4600)});
+setInterval(()=>{if(noPage()&&!document.hidden&&Math.random()<.5)trySuggest()},20000);
+
+// ---- Pickle page + Boop-a-Pickle ----
+$('pkCorner').innerHTML=pickleSVG();
+function openPk(){showView($('pkPage'),'main');$('pkPage').hidden=false;showHome(false);$('pkX').focus()}
+function closePk(){endGame(true);$('pkPage').hidden=true;showHome(true);$('pkCorner').focus()}
+$('pkCorner').addEventListener('click',openPk);$('pkX').addEventListener('click',closePk);$('pkBack').addEventListener('click',closePk);
+const holes=$('holes');
+holes.innerHTML=Array.from({length:9},(_,i)=>`<button class="hole" data-i="${i}" aria-label="Pot ${i+1}"><div class="mole"></div><div class="pot"></div></button>`).join('');
+const holeEls=[...holes.children];
+let best=0;try{best=Number(DB.get('pickleBest'))||0}catch(e){}
+$('gBest').textContent=best;
+let g={on:false,score:0,time:30,tick:0,pop:0,start:0};
+function fx(h,t){const e=document.createElement('span');e.className='fx';e.textContent=t;h.appendChild(e);setTimeout(()=>e.remove(),700)}
+function popOne(){
+  if(!g.on)return;
+  const free=holeEls.filter(h=>!h.classList.contains('up'));
+  const h=pick(free),isPom=Math.random()<.2;
+  h.dataset.kind=isPom?'pom':'pickle';h.dataset.hit='';
+  h.querySelector('.mole').innerHTML=isPom?pomSVG():pickleSVG();
+  h.classList.add('up');
+  const elapsed=(performance.now()-g.start)/1000,stay=Math.max(520,1150-elapsed*20);
+  setTimeout(()=>h.classList.remove('up','hit'),stay);
+  g.pop=setTimeout(popOne,stay*(.45+Math.random()*.4));
+}
+holes.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.hole');if(!h||!g.on||!h.classList.contains('up')||h.dataset.hit)return;
+  h.dataset.hit='1';h.classList.add('hit');
+  if(h.dataset.kind==='pom'){g.score=Math.max(0,g.score-1);fx(h,'NOT POM! 🥺')}
+  else{g.score++;fx(h,pick(['BOOP!','HEHE!','+1','OOF!','BOOP!!']))}
+  $('gScore').textContent=g.score;
+  setTimeout(()=>h.classList.remove('up','hit'),220);
+});
+function startGame(){
+  g={on:true,score:0,time:30,start:performance.now(),tick:0,pop:0};
+  $('gScore').textContent=0;$('gTime').textContent=30;$('gGo').disabled=true;
+  $('gMsg').textContent=pick(['GO GO GO!! BOOP ME!!','CATCH ME IF YOU CAN!! 🥒','I\'M FASTER THAN YOU!! (PROBABLY)']);
+  g.tick=setInterval(()=>{g.time--;$('gTime').textContent=g.time;if(g.time<=0)endGame()},1000);
+  popOne();
+}
+function endGame(silent){
+  if(!g.on)return;
+  g.on=false;clearInterval(g.tick);clearTimeout(g.pop);holeEls.forEach(h=>h.classList.remove('up','hit'));
+  $('gGo').disabled=false;$('gGo').textContent='Play again';
+  if(silent)return;
+  const sc=g.score,nb=sc>best;
+  if(nb){best=sc;$('gBest').textContent=best;try{DB.set('pickleBest',best)}catch(e){}}
+  $('gMsg').textContent=nb&&sc>0?`NEW BEST: ${sc}!! I'M SHOOK 🥒✨`:sc<6?`${sc} BOOPS!! PICKLE WINS THIS TIME 😜`:sc<15?`${sc} BOOPS!! NICE BOOPING!! 💚`:`${sc}?!?! BOOP MASTER!! 👑`;
+}
+$('gGo').addEventListener('click',startGame);
+
+// ---- Sub-page views ----
+function showView(page,name){page.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==name);page.scrollTop=0}
+document.querySelectorAll('#pkPage,#pmPage').forEach(pg=>pg.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showView(pg,b.dataset.go)}));
+
+// ---- Play with Pickle ----
+const pkFig=$('pkFig'),pkP=$('pkPBub');
+pkFig.innerHTML=pickleSVG();
+function pkPlaySay(t){pkP.textContent=t}
+function figAnim(el,c,ms){el.classList.remove('giggle','spin','chomp','pat','dance','waving');void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)}
+let tickle=0,lastPt=null,eaten=0;
+pkFig.addEventListener('pointermove',e=>{
+  if(lastPt)tickle+=Math.hypot(e.clientX-lastPt.x,e.clientY-lastPt.y);
+  lastPt={x:e.clientX,y:e.clientY};
+  const pct=Math.min(100,tickle/12);$('tkl').style.width=pct+'%';
+  if(pct>=100){tickle=0;$('tkl').style.width='0';figAnim(pkFig,'giggle',1500);pkPlaySay(fresh('ptk',['HEHEHEHEHE STOP IT!! 🤭','HIHIHI NOT THE BELLY!!','*SNORT* HEHEHE OK OK YOU WIN!!','AHAHAHA I CAN\'T BREATHE 😂','TICKLE CHAMPION!! I SURRENDER!!']))}
+  else if(pct>40&&pct<44)pkPlaySay(fresh('ptk2',['HEHE... THAT TICKLES...','STOP... NO DON\'T STOP...','*WIGGLES*']));
+});
+pkFig.addEventListener('pointerleave',()=>lastPt=null);
+$('pkPage').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pk]');const onFig=e.target.closest('#pkFig');
+  const act=b?b.dataset.pk:onFig?'boop':null;if(!act)return;
+  if(act==='feed'){
+    const play=pkFig.parentElement,f=document.createElement('span');f.className='snack';f.textContent=pick(['🌸','🌻','🌷','🌼','🌺']);play.appendChild(f);
+    setTimeout(()=>{f.remove();eaten++;figAnim(pkFig,'chomp',800);pkPlaySay(eaten%5===0?`THAT'S ${eaten} FLOWERS!! DON'T TELL POM!! 🤫`:fresh('pfd',['CRUNCHY!! MY FAVOURITE!! 🌸','NOM NOM NOM','THIS ONE TASTES LIKE SUNSHINE 🌻','MORE!! MORE!! ...OK ONE MORE','*HAPPY CRUNCHING NOISES*']))},700);
+  }else if(act==='spin'){figAnim(pkFig,'spin',800);pkPlaySay(fresh('psp',['WHEEEEEE!!','AGAIN!! AGAIN!!','I SEE THREE OF YOU NOW 😵','SPIN CITY!!']))}
+  else{figAnim(pkFig,'chomp',400);pkPlaySay(fresh('pbp',['BOOP!! RIGHT ON THE NOSE!!','HONK!! 🤡','...WHERE IS MY NOSE ANYWAY??','BOOP RECEIVED. BOOP RETURNED!!','BEEP BOOP!! I MEAN BOOP!!']))}
+});
+
+// ---- Pom page ----
+const pmFig=$('pmFig'),pmP=$('pmPBub');
+pmFig.innerHTML=pomSVG()+'<span class="crown"></span>';
+const CROWNS=['','🌸🌼🌸','🌷🌷🌷','🌻🌼🌻','💗🌸💗'];
+let crownI=0;try{crownI=Number(DB.get('pomCrown'))||0}catch(e){}
+function applyCrown(){document.querySelectorAll('.crown').forEach(c=>c.textContent=CROWNS[crownI]||'')}
+let happy=0;
+function hearts(n){const play=pmFig.parentElement;for(let i=0;i<n;i++){const h=document.createElement('span');h.className='heart';h.textContent=pick(['💗','💕','🌸']);h.style.left=(35+Math.random()*30)+'%';h.style.top=(40+Math.random()*20)+'%';h.style.animationDelay=(i*.12)+'s';play.appendChild(h);setTimeout(()=>h.remove(),1500)}}
+$('pmPage').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pm]');const onFig=e.target.closest('#pmFig');
+  const act=b?b.dataset.pm:onFig?'pat':null;if(!act)return;
+  if(act==='pat'){figAnim(pmFig,'pat',1200);pmFig.classList.add('waving');hearts(4);happy=Math.min(100,happy+20);pmP.textContent=happy>=100?'My heart is SO full! Thank you 💗':fresh('mpt',['Hehe, that\'s nice 💗','*happy wiggle*','Aww, more pats please!','You\'re the sweetest gardener 🌸'])}
+  else if(act==='crown'){crownI=(crownI+1)%CROWNS.length;try{DB.set('pomCrown',crownI)}catch(e){}applyCrown();hearts(2);happy=Math.min(100,happy+15);pmP.textContent=crownI?fresh('mcr',['Ooh, a flower crown! How do I look? 🌸','I feel like a garden princess 👑','So pretty! Thank you 💗']):'Back to plain Pom. Still cute! 💗'}
+  else if(act==='dance'){figAnim(pmFig,'dance',2000);happy=Math.min(100,happy+10);pmP.textContent=fresh('mdn',['Wiggle wiggle! 💃','*spins on one fluff*','Dance break! Join me! 🎶'])}
+  else{pmP.textContent=fresh('mtp',['Start with the smallest task. Tiny wins count! 🌱','Drink some water, little gardener 💧','You don\'t have to finish everything today 💗','Take a stretch break. Reach for the sun! ☀️','Flowers don\'t bloom all at once. Be kind to yourself 🌸','Put on your favourite song and do one thing 🎶'])}
+  $('hap').style.width=happy+'%';
+});
+$('pmCorner').innerHTML=pomSVG();
+function openPm(){showView($('pmPage'),'main');$('pmPage').hidden=false;showHome(false);$('pmX').focus();figAnim(pmFig,'waving',2000)}
+function closePm(){$('pmPage').hidden=true;showHome(true);$('pmCorner').focus()}
+$('pmCorner').addEventListener('click',openPm);$('pmX').addEventListener('click',closePm);$('pmBack').addEventListener('click',closePm);
+applyCrown();
+
+// ---- Welcome intro ----
+$('ipomFig').innerHTML=pomSVG()+'<span class="crown"></span>';applyCrown();
+$('ipkFig').innerHTML=pickleSVG();
+showHome(false);
+const STEPS=[
+  ['pom',DB.name?`Hi ${DB.name}! I'm Pom 👋`:'Hi, I\'m Pom! 👋'],
+  ['pom','I\'m your little assistant, here to help you grow your garden in Bloom & Do 🌸'],
+  ['pom','And this is...'],
+  ['pk','HIIIIII!! 🥒'],
+  ['pom','Oh, Pickle! You\'re right there. Perfect timing!'],
+  ['pom','This is my sidekick, Pickle. He\'s the more annoying one out of us...'],
+  ['pk','HEY!!'],
+  ['pom','...but still cute and still fun! 💗'],
+  ['pom','Let\'s get blooming! 🌷']
+];
+let step=-1,stepT=0;
+function nextStep(){
+  clearTimeout(stepT);step++;
+  if(step>=STEPS.length)return endIntro();
+  const [who,t]=STEPS[step];
+  $('ipomBub').hidden=who!=='pom';$('ipkBub').hidden=who!=='pk';
+  if(who==='pk'){$('ipk').classList.add('in');$('ipkBub').textContent=t}
+  else{$('ipomBub').textContent=t;const f=$('ipomFig');f.classList.remove('waving');void f.offsetWidth;f.classList.add('waving')}
+  if(step===STEPS.length-1){$('igo').hidden=false;$('itap').hidden=true;stepT=setTimeout(endIntro,6000)}
+  else stepT=setTimeout(nextStep,1300+t.length*45);
+}
+function endIntro(){
+  clearTimeout(stepT);if($('intro').hidden||$('intro').classList.contains('out'))return;
+  $('intro').classList.add('out');
+  setTimeout(()=>{$('intro').hidden=true;showHome(true);onIntroDone.forEach(f=>f())},500);
+}
+$('intro').addEventListener('click',e=>{if(e.target.closest('#skip,#igo'))return endIntro();nextStep()});
+onIntroDone.push(()=>setTimeout(()=>say(mood().pom,6000),700));
+setTimeout(nextStep,500);
+
+render();
+}
+DB.ready(startApp);
+</script>
+
+</body>
+</html>
