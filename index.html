@@ -117,7 +117,7 @@ details li.task{opacity:.6;margin-top:8px}
 @keyframes bub{0%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.pom,.pom-body,.eyes,.bubble{animation:none!important;transition:none!important}}
 /* Pickle, the goofy green friend */
-.pk{position:fixed;top:0;left:0;z-index:5;width:84px;--x:50vw;--y:0px;transform:translate(var(--x),-140px);transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.pk{position:fixed;top:0;left:0;z-index:5;width:84px;--x:50vw;--y:0px;transform:translate(var(--x),-140px);transition:transform 2s cubic-bezier(.3,1.3,.5,1)}
 .pk.down{transform:translate(var(--x),var(--y))}
 .pk-btn{display:block;width:84px;height:84px;background:none;border:none;padding:0;cursor:pointer;animation:swing 2.2s ease-in-out infinite;transform-origin:50% 0;border-radius:50%}
 .pk-btn:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
@@ -202,6 +202,8 @@ details li.task{opacity:.6;margin-top:8px}
 .lmsg.ok{color:var(--sage)}
 /* Friend pages, play areas, intro */
 .happy{display:none}
+.bd-corner{right:calc(164px + env(safe-area-inset-right,0px))}
+.bd-new{font-size:2rem;font-weight:700;color:var(--deep);line-height:1;border-style:dashed;border-color:var(--soft)}
 .pm-corner{right:calc(92px + env(safe-area-inset-right,0px));box-shadow:0 8px 20px rgba(255,133,161,.3)}
 .pm-corner:hover{transform:rotate(-12deg) scale(1.08)}
 .view[hidden]{display:none}
@@ -267,10 +269,105 @@ details li.task{opacity:.6;margin-top:8px}
 .ipk.in{transform:translateY(max(-6%,calc(50svh - 250px)))}
 .ipk-fig svg{transform:rotate(180deg)}
 .ibub{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(300px,86vw);background:var(--item);border:2.5px solid var(--soft);border-radius:20px;padding:12px 16px;font-weight:700;font-size:clamp(1rem,2.6vw,1.15rem);line-height:1.35;text-align:center;box-shadow:0 8px 18px rgba(224,87,128,.18);animation:bub .35s cubic-bezier(.175,.885,.32,1.275)}
-.ibub.g{bottom:auto;top:calc(100% + 10px);border-color:#a8e38a;text-transform:uppercase;font-weight:800}
-.skip{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));background:var(--card);border:2px solid var(--soft);color:var(--muted);border-radius:16px;padding:8px 16px;font-weight:700;cursor:pointer}
+.ibub.g{bottom:auto;top:calc(100% + 10px);left:auto;right:-10px;transform:none;border-color:#a8e38a;text-transform:uppercase;font-weight:800}
+.skip{order:5;margin-top:12px;background:var(--card);border:2px solid var(--soft);color:var(--deep);border-radius:18px;padding:10px 22px;font-weight:700;font-size:1rem;cursor:pointer}
+.skip:hover{background:var(--chip)}
 .itap{color:var(--muted);font-weight:600;margin-top:18px;font-size:.9rem}
 #igo{margin-top:20px}
+.ibd{position:absolute;bottom:0;left:calc(50% + 30px);width:clamp(100px,22vw,130px);aspect-ratio:1;transform:translateX(140vw);transition:transform 1.4s cubic-bezier(.3,1.25,.5,1)}
+.ibd.in{transform:none}
+.ibd.in .pom-body{animation:hop .3s ease-in-out 4}
+.ibd .ibub{left:auto;right:-6px;transform:none}
+.ibd .ibub.loud{text-transform:uppercase;border-color:#a8e38a}
+/* Avatar maker, buddy page, catch game */
+.mkl{display:block;font-weight:700;color:var(--muted);font-size:.9rem;margin-top:16px;margin-bottom:6px}
+label.mkl{display:flex;flex-direction:column;gap:6px}
+#mkName,#mkAbout{border:2px solid var(--soft);border-radius:16px;padding:12px 14px;font-size:16px;background:var(--item);color:var(--ink);outline:none;font-family:inherit;resize:vertical}
+#mkName:focus,#mkAbout:focus{border-color:var(--pink)}
+.mkstyle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mkstyle button{display:flex;align-items:center;gap:8px;background:var(--item);border:2.5px solid var(--soft);border-radius:18px;padding:8px 10px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;font-size:.95rem}
+.mkstyle button svg{width:38px;height:38px;flex:none;overflow:visible}
+.mkstyle button[data-style=pk] svg{transform:rotate(180deg)}
+.mkstyle button.on{border-color:var(--deep);background:var(--chip)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--edge);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.sw.on{outline:3px solid var(--deep);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--item);border:2px solid var(--soft);border-radius:16px;padding:7px 12px;font-weight:700;color:var(--ink);cursor:pointer;font-size:.9rem}
+.chips button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.mksave{margin:22px 0 0}
+.mkplay,.bdplay{background:linear-gradient(var(--chip),var(--tint))}
+.mkpk{position:absolute;top:-16px;right:8px;width:70px;height:70px;animation:swing 2.2s ease-in-out infinite;transform-origin:50% 0}
+.mkpk svg{width:100%;height:100%;transform:rotate(180deg);overflow:visible}
+.pbub.mkbub{top:12px;left:12px;transform:none;max-width:calc(100% - 100px);text-transform:uppercase;border-color:#a8e38a;text-align:left;font-size:.85rem}
+.mkfig,.bdfig{bottom:4%}
+.hero2.mk{align-items:start}
+.bdfig.pat .eyes,.bdfig.pat .eo{display:none}.bdfig.pat .happy{display:inline}
+.bdfig.dance{animation:dance .5s ease-in-out 4}
+.bdplay .pbub{top:14px}
+@media(max-width:700px){.mk .play{position:sticky;top:0;z-index:3}}
+.arena{position:relative;height:340px;max-width:520px;margin:14px auto 0;border-radius:24px;border:3px solid var(--edge);overflow:hidden;touch-action:none;user-select:none;background:linear-gradient(light-dark(#eaf6ff,#1b2433),light-dark(#fff5f8,#2a1b22));cursor:grab}
+.catcher{position:absolute;bottom:4px;left:50%;width:74px;height:74px;transform:translateX(-50%)}
+.catcher svg{width:100%;height:100%;overflow:visible}
+.catcher.yum{animation:yum .25s}
+@keyframes yum{50%{transform:translateX(-50%) scale(1.15,.88)}}
+.catcher.ouch{animation:ouch .4s}
+@keyframes ouch{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
+.drop{position:absolute;top:0;left:0;font-size:30px;line-height:1;pointer-events:none;will-change:transform}
+.hearts{letter-spacing:2px}
+.bdh{z-index:5}
+.bdh.wild{transition:transform 1.1s cubic-bezier(.45,0,.55,1)}
+.bdh.wild.walking .pom-body{animation:hop .22s ease-in-out infinite}
+.bdh.spin svg{animation:spin360 .7s ease-in-out}
+@keyframes spin360{to{transform:rotate(360deg)}}
+.bubble.loud{text-transform:uppercase;border-color:#a8e38a}
+/* Games */
+.gm-corner{left:calc(92px + env(safe-area-inset-left,0px));color:var(--deep)}
+@media(max-width:420px){.leaf-btn,.pk-corner{width:52px;height:52px}.leaf-btn svg{width:24px;height:24px}.gm-corner{left:calc(80px + env(safe-area-inset-left,0px))}.pm-corner{right:calc(80px + env(safe-area-inset-right,0px))}.bd-corner{right:calc(140px + env(safe-area-inset-right,0px))}}
+.glist{list-style:disc;padding-left:1.3em;display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.glist li::marker{color:var(--pink)}
+.gtitle{background:none;border:none;text-align:left;cursor:pointer;padding:2px 0;font-weight:700;font-size:1.12rem;color:var(--deep)}
+.gtitle::after{content:" ›"}
+.gtitle:hover{text-decoration:underline}
+.gdesc{display:block;color:var(--muted);font-size:.95rem;font-weight:600}
+.gdel{background:none;border:none;color:var(--x);cursor:pointer;margin-left:8px;font-size:.9rem;padding:4px}
+.gm-make{background:var(--item);color:var(--deep);border:2px solid var(--soft);box-shadow:none;margin:22px 0 0}
+#cgName{border:2px solid var(--soft);border-radius:16px;padding:12px 14px;font-size:16px;background:var(--item);color:var(--ink);outline:none;max-width:420px}
+#cgName:focus{border-color:var(--pink)}
+#cgFlower button{font-size:1.3rem;padding:4px 10px}
+.pitch{position:relative;height:380px;max-width:520px;margin:14px auto 0;border-radius:24px;border:3px solid var(--edge);overflow:hidden;touch-action:manipulation;user-select:none;cursor:pointer;background:repeating-linear-gradient(0deg,#bce69f 0 38px,#afdd92 38px 76px)}
+.pitch::after{content:"";position:absolute;left:8%;right:8%;top:56%;border-top:3px solid rgba(255,255,255,.7)}
+.goal{position:absolute;top:14px;left:27%;width:46%;height:52px;border:4px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 9px)}
+.keeper{position:absolute;top:-2px;width:58px;height:58px;transform:translateX(-50%)}
+.keeper svg,.kicker svg{width:100%;height:100%;overflow:visible}
+.keeper.flip svg{transform:rotate(180deg)}
+.aim{position:absolute;left:50%;bottom:72px;width:4px;height:100px;margin-left:-2px;transform-origin:50% 100%;background:repeating-linear-gradient(#fff 0 8px,transparent 8px 14px);border-radius:2px}
+.ball{position:absolute;left:50%;bottom:36px;width:36px;height:36px;margin-left:-18px;font-size:34px;line-height:36px;text-align:center;z-index:2}
+.kicker{position:absolute;left:calc(50% - 104px);bottom:14px;width:66px;height:66px}
+.kmsg{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:800;font-size:2.2rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none}
+.field{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:460px;margin:14px auto 0}
+.hplot{aspect-ratio:1;border:none;border-radius:20px;background:radial-gradient(ellipse at 50% 88%,#a5694a 0 36%,transparent 37%),light-dark(#f3fbee,#1f2b20);font-size:clamp(28px,8vw,40px);cursor:pointer;position:relative;display:grid;place-items:center;padding:0;overflow:visible}
+.hplot.s0{font-size:clamp(18px,5vw,24px)}.hplot.s1{font-size:clamp(22px,6vw,30px)}
+.hplot.s2{animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+.basket{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.basket button{background:var(--item);border:2px solid var(--soft);border-radius:16px;padding:6px 12px;font-weight:700;color:var(--ink);cursor:pointer;font-size:1rem}
+.basket button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.give{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.give button{background:var(--item);border:2px solid var(--soft);color:var(--ink);border-radius:16px;padding:10px 16px;font-weight:700;cursor:pointer}
+.give button:hover{background:var(--chip)}
+.friends{display:flex;justify-content:center;gap:clamp(30px,10vw,90px);margin-top:80px;align-items:flex-end}
+.fr{position:relative;width:110px;height:110px}
+.fr svg{width:100%;height:100%;overflow:visible}
+.fr-pk svg{transform:rotate(180deg)}
+.fr .pbub{bottom:calc(100% + 8px);top:auto;width:max-content;max-width:200px;font-size:.88rem}
+.fr-pk .pbub{text-transform:uppercase;border-color:#a8e38a;left:auto;right:-10px;transform:none}
+.fr[data-who=pom] .pbub{left:-10px;transform:none}
+.fr.pat .eyes{display:none}.fr.pat .happy{display:inline}
+.fr.chomp svg{animation:chomp .2s ease-in-out 4}
+#decor{position:fixed;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none}
+#decor span{position:absolute;transform:translateX(-50%);line-height:1}
+.mksize{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--muted);font-size:.85rem}
+#mkSize{flex:1;accent-color:var(--pink);height:28px}
 /* Full-screen stats */
 .st{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);padding-block:calc(28px + env(safe-area-inset-top,0px)) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));animation:rise .45s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes rise{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:none}}
@@ -371,6 +468,42 @@ details li.task{opacity:.6;margin-top:8px}
   </div>
 </section>
 </div>
+<button class="leaf-btn gm-corner" id="gmCorner" aria-label="Games" title="Games"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.01.05C2.65 9.05 2.3 12.03 2.3 13a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 10.13 13h3.74a2 2 0 0 1 1.42.59L16.7 15c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-.97-.35-3.95-.4-4.36l-.01-.05A4 4 0 0 0 17.32 5z"/></svg></button>
+<div id="decor" aria-hidden="true"></div>
+<div class="st" id="gmPage" role="dialog" aria-modal="true" aria-labelledby="gmH" hidden>
+  <button class="st-x" id="gmX" aria-label="Close">✕</button>
+  <div class="st-in">
+    <div class="view" data-view="main">
+      <div class="st-kick">Games</div>
+      <h2 class="st-h" id="gmH">What will you do today?</h2>
+      <h3>Play</h3>
+      <ul class="glist" id="gmList"></ul>
+      <h3>My games</h3>
+      <ul class="glist" id="gmMine"></ul>
+      <button class="st-back gm-make" data-go="make">Make your own game ✨</button>
+      <button class="st-back" id="gmBack">Back to my garden 🌷</button>
+    </div>
+    <div class="view" data-view="play" hidden>
+      <button class="vback" data-go="main">‹ Back to games</button>
+      <h2 class="st-h" id="gpH"></h2>
+      <p class="note" id="gpNote"></p>
+      <div id="gpBox"></div>
+    </div>
+    <div class="view" data-view="make" hidden>
+      <button class="vback" data-go="main">‹ Back to games</button>
+      <h2 class="st-h">Make your own game</h2>
+      <p class="st-p">Every game here is a flower game. Pick what happens and who plays.</p>
+      <label class="mkl">Game name<input id="cgName" type="text" maxlength="30" placeholder="e.g. Sunflower Showdown" autocomplete="off"></label>
+      <div class="mkl">Type of game</div><div class="chips" id="cgType"></div>
+      <div class="mkl">Who's the star?</div><div class="chips" id="cgStar"></div>
+      <div class="mkl">Which flower?</div><div class="chips" id="cgFlower"></div>
+      <div class="mkl">Speed</div><div class="chips" id="cgSpeed"></div>
+      <p class="st-p" id="cgSum" style="margin-top:18px"></p>
+      <button class="st-back" id="cgSave" style="margin:18px 0 0">Save and play</button>
+      <p class="lmsg" id="cgMsg" role="status"></p>
+    </div>
+  </div>
+</div>
 <button class="leaf-btn" id="leafBtn" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></button>
 <div class="st" id="stWrap" role="dialog" aria-modal="true" aria-labelledby="stH" hidden>
   <button class="st-x" id="stX" aria-label="Close stats">✕</button>
@@ -398,6 +531,7 @@ details li.task{opacity:.6;margin-top:8px}
   </div>
 </div>
 <div class="pom" id="pom" role="button" tabindex="0" aria-label="Pom, your little garden buddy"><div class="bubble" id="bubble" hidden></div><span class="crown"></span></div>
+<div class="pom bdh" id="bdHome" role="button" tabindex="0" aria-label="Your avatar" hidden><div class="bubble" id="bdHBub" hidden></div></div>
 <button class="pk-corner" id="pkCorner" aria-label="Meet Pickle" title="Meet Pickle"></button>
 <div class="st pkp" id="pkPage" role="dialog" aria-modal="true" aria-labelledby="pkH" hidden>
   <button class="st-x" id="pkX" aria-label="Close">✕</button>
@@ -498,6 +632,11 @@ details li.task{opacity:.6;margin-top:8px}
         <li><button data-go="helps">How she helps you</button></li>
         <li><button data-go="pickle">Her best friend, Pickle</button></li>
       </ul>
+      <section class="game">
+        <h3>Petal Catch</h3>
+        <p class="note">Slide Pom left and right to catch the flowers. Dodge the storm clouds!</p>
+        <div id="pmCatch"></div>
+      </section>
       <button class="st-back" id="pmBack">Back to my garden 🌷</button>
     </div>
     <div class="view" data-view="story" hidden>
@@ -540,13 +679,73 @@ details li.task{opacity:.6;margin-top:8px}
     </div>
   </div>
 </div>
+<button class="pk-corner bd-corner" id="bdCorner" aria-label="Your buddy" title="Your buddy" hidden></button>
+<div class="st" id="mkPage" role="dialog" aria-modal="true" aria-labelledby="mkH" hidden>
+  <button class="st-x" id="mkX" aria-label="Close">✕</button>
+  <div class="st-in">
+    <div class="hero2 mk">
+      <div class="play mkplay"><div class="mkpk" id="mkPk"></div><div class="pbub mkbub" id="mkBub">CHOOSE WISELY!! (CHOOSE PICKLE)</div><div class="playfig mkfig" id="mkFig"></div></div>
+      <div>
+        <div class="st-kick">Make your avatar</div>
+        <h2 class="st-h" id="mkH">Choose your character</h2>
+        <label class="mkl">Name<input id="mkName" type="text" maxlength="16" placeholder="e.g. Bubbles" autocomplete="off"></label>
+        <div class="mkl">Personality</div>
+        <div class="mkstyle" id="mkStyle"><button type="button" data-style="pom"><span class="mi"></span>Sweet like Pom</button><button type="button" data-style="pk"><span class="mi"></span>Wild like Pickle</button></div>
+        <div class="mkl">Colour</div>
+        <div class="swatches" id="mkCol"></div>
+        <div class="mkl">Mood</div>
+        <div class="chips" id="mkMood"></div>
+        <div class="mkl">Size</div>
+        <div class="mksize"><span>Baby</span><input type="range" id="mkSize" min="0.55" max="1.15" step="0.05" aria-label="Size"><span>Big</span></div>
+        <label class="mkl">What are they like?<textarea id="mkAbout" maxlength="300" rows="3" placeholder="Loves rainy days, terrible at hide and seek..."></textarea></label>
+        <button class="st-back mksave" id="mkSave">Bring them to life ✨</button>
+        <p class="lmsg" id="mkMsg" role="status"></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="st" id="bdPage" role="dialog" aria-modal="true" aria-labelledby="bdName" hidden>
+  <button class="st-x" id="bdX" aria-label="Close">✕</button>
+  <div class="st-in">
+    <div class="view" data-view="main">
+      <div class="hero2">
+        <div class="play pmplay bdplay"><div class="pbub" id="bdBub"></div><div class="playfig bdfig" id="bdFig"></div></div>
+        <div>
+          <div class="st-kick">Your buddy</div>
+          <h2 class="st-h" id="bdName"></h2>
+          <p class="st-p" id="bdTag"></p>
+          <div class="acts"><button data-bd="pat">Pat</button><button data-bd="poke">Poke</button><button data-bd="mood">Change mood</button><button data-bd="edit">Edit avatar</button></div>
+        </div>
+      </div>
+      <h3 id="bdMoreH"></h3>
+      <ul class="more-list">
+        <li><button data-go="about">About them</button></li>
+        <li><button data-go="likes">Favourite things</button></li>
+        <li><button data-go="pers">Personality</button></li>
+      </ul>
+      <h3>Games</h3>
+      <ul class="more-list">
+        <li><button data-go="catch" id="bdCatchBtn"></button></li>
+        <li><button data-go="boop" id="bdBoopBtn"></button></li>
+      </ul>
+      <button class="st-back" id="bdBack">Back to my garden 🌷</button>
+    </div>
+    <div class="view" data-view="about" hidden><button class="vback" data-go="main">‹ Back</button><h2 class="st-h">About them</h2><div class="story" id="bdAbout"></div></div>
+    <div class="view" data-view="likes" hidden><button class="vback" data-go="main">‹ Back</button><h2 class="st-h">Favourite things</h2><ul class="bul" id="bdLikes"></ul></div>
+    <div class="view" data-view="pers" hidden><button class="vback" data-go="main">‹ Back</button><h2 class="st-h">Personality</h2><ul class="bul" id="bdPers"></ul></div>
+    <div class="view" data-view="catch" hidden><button class="vback" data-go="main">‹ Back</button><h2 class="st-h" id="bdCatchH"></h2><p class="note" id="bdCatchNote"></p><div id="bdCatch"></div></div>
+    <div class="view" data-view="boop" hidden><button class="vback" data-go="main">‹ Back</button><h2 class="st-h" id="bdBoopH"></h2><p class="note" id="bdBoopNote"></p><div id="bdBoop"></div></div>
+  </div>
+</div>
 <div class="intro" id="intro" role="dialog" aria-label="Welcome to Bloom and Do">
-  <button class="skip" id="skip">Skip</button>
+  <button class="skip" id="skip">Skip intro</button>
   <div class="istage">
     <div class="ipom" id="ipom"><div class="ibub" id="ipomBub" hidden></div><div class="ipom-fig" id="ipomFig"></div></div>
+    <div class="ibd" id="ibd"><div class="ibub" id="ibdBub" hidden></div><div class="ipom-fig" id="ibdFig"></div></div>
   </div>
   <div class="ipk" id="ipk"><div class="ipk-fig" id="ipkFig"></div><div class="ibub g" id="ipkBub" hidden></div></div>
   <button class="st-back" id="igo" hidden>Let's get blooming 🌷</button>
+  <button class="link" id="ilater" hidden>Maybe later</button>
   <p class="itap" id="itap">Tap to continue</p>
 </div>
 <div class="pk" id="pk" aria-live="polite"><button class="pk-btn" id="pkBtn" aria-label="Pickle, Pom's goofy friend"></button><div class="pk-bub" id="pkBub" hidden></div></div>
@@ -889,9 +1088,10 @@ renderRoutines();
 
 // ---- Stats ----
 const LKEY='bloomLog';
-const noPage=()=>$('stWrap').hidden&&$('pkPage').hidden&&$('pmPage').hidden&&$('intro').hidden;
+const noPage=()=>['stWrap','pkPage','pmPage','mkPage','bdPage','gmPage','intro'].every(id=>$(id).hidden);
 const onIntroDone=[];
-function showHome(v){['pom','leafBtn','pkCorner','pmCorner'].forEach(id=>$(id).hidden=!v);if(!v)pickleUp(true)}
+function showHome(v){['pom','leafBtn','pkCorner','pmCorner','bdCorner','bdHome','gmCorner'].forEach(id=>$(id).hidden=!v||(id==='bdHome'&&!getBuddy()));if(!v)pickleUp(true)}
+function getBuddy(){try{return JSON.parse(DB.get('bloomBuddy')||'null')}catch(e){return null}}
 function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function keyTime(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()}
 let log=null;
@@ -967,7 +1167,7 @@ function closeStats(){$('stWrap').hidden=true;showHome(true);$('leafBtn').focus(
 $('leafBtn').addEventListener('click',openStats);
 $('stX').addEventListener('click',closeStats);
 $('stBack').addEventListener('click',closeStats);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('stWrap').hidden)closeStats();else if(!$('pkPage').hidden)closePk();else if(!$('pmPage').hidden)closePm()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('stWrap').hidden)closeStats();else if(!$('pkPage').hidden)closePk();else if(!$('pmPage').hidden)closePm();else if(!$('mkPage').hidden)closeCreator();else if(!$('bdPage').hidden)closeBuddy();else if(!$('gmPage').hidden)closeGames()}});
 
 // ---- Pom ----
 const pom=$('pom'),bubble=$('bubble');
@@ -987,20 +1187,25 @@ function moveTo(x,y=pomY){
   if(!calm&&far){pom.classList.add('walking');clearTimeout(walkTimer);walkTimer=setTimeout(()=>{pom.classList.remove('walking','face-l','face-r')},2600)}
 }
 function wave(){pom.classList.remove('waving');void pom.offsetWidth;pom.classList.add('waving')}
-function say(t,ms=4200){
+let convo=false;
+function say(t,ms=4200,force){
+  if(!force&&(convo||(pkBusy&&!pkBub.hidden)||!$('bdHBub').hidden))return false;
+  pkBub.hidden=true;$('bdHBub').hidden=true;
   bubble.textContent=t;bubble.hidden=false;placeBubble();wave();
   clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.hidden=true,ms);
+  return true;
 }
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const recent={};
 function fresh(key,a){const used=recent[key]||(recent[key]=[]);let opts=a.filter(x=>!used.includes(x));if(!opts.length){used.length=0;opts=a}const x=pick(opts);used.push(x);if(used.length>Math.floor(a.length*.7))used.shift();return x}
+const sayF=t=>say(t,4200,true);
 function pomCheer(k){
   const {n,avg}=info();
   if(avg!==null&&n===Math.ceil(avg)&&n>0){burst(pomX+39,pomY+39);}
-  if(avg!==null&&n===Math.ceil(avg)&&n>0)return say(`That's your average reached! 🎉 Anything more is bonus blooms!`);
-  if(avg!==null&&n>avg)return say(pick([`${n} today! You're above your average 🌟`,`Woohoo, bonus bloom! ${n} today 🌸`,`Look at your garden go! ${n} blooms 💐`]));
-  if(k==='r')return say(pick(['Routine done! Little habits, big gardens ✨','Another routine bloomed! So steady 🌿','Ticked! Your future self says thank you 💗']));
-  say(pick([`Yay! That's ${plural(n,'bloom')} today 🌸`,'You did it! *happy bounce*','A new flower! I love it here 🌼','Great job! Keep that energy 💪']));
+  if(avg!==null&&n===Math.ceil(avg)&&n>0)return sayF(`That's your average reached! 🎉 Anything more is bonus blooms!`);
+  if(avg!==null&&n>avg)return sayF(pick([`${n} today! You're above your average 🌟`,`Woohoo, bonus bloom! ${n} today 🌸`,`Look at your garden go! ${n} blooms 💐`]));
+  if(k==='r')return sayF(pick(['Routine done! Little habits, big gardens ✨','Another routine bloomed! So steady 🌿','Ticked! Your future self says thank you 💗']));
+  sayF(pick([`Yay! That's ${plural(n,'bloom')} today 🌸`,'You did it! *happy bounce*','A new flower! I love it here 🌼','Great job! Keep that energy 💪']));
 }
 const idleLines=()=>{
   const {n,avg}=info(),open=tasks.filter(t=>!t.completed).length;
@@ -1011,7 +1216,7 @@ const idleLines=()=>{
   return lines;
 };
 pom.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pom.click()}});
-pom.addEventListener('click',e=>{if(e.target.closest('.sug'))return;say(pick(idleLines().concat(['Hehe, that tickles! 🎀','Hi hi! I\'m Pom 👋'])))});
+pom.addEventListener('click',e=>{if(e.target.closest('.sug'))return;say(pick(idleLines().concat(['Hehe, that tickles! 🎀','Hi hi! I\'m Pom 👋'])),4200,true)});
 $('form').addEventListener('submit',()=>setTimeout(()=>say(pick(['Ooh, a new seed! 🌱','Planted! I\'ll keep it company','Ready to grow! You\'ve got this 💪'])),50));
 moveTo(pomX,pomY);
 const short=s=>s.length>22?s.slice(0,21)+'…':s;
@@ -1035,14 +1240,14 @@ function inspect(){
 }
 function roam(){
   moveTo(20+Math.random()*(innerWidth-110),60+Math.random()*(innerHeight-160));
-  if(Math.random()<.6)setTimeout(()=>{if(noPage()&&bubble.hidden)say(pick(idleLines()))},calm?200:2600);
+  if(Math.random()<.3)setTimeout(()=>{if(noPage()&&bubble.hidden)say(pick(idleLines()))},calm?200:2600);
 }
 setInterval(()=>{
-  if(!noPage()||document.hidden||!bubble.hidden)return;
+  if(!noPage()||document.hidden||!bubble.hidden||convo)return;
   if(document.activeElement&&document.activeElement.matches('input,select')&&Math.random()<.7)return;
-  if(Math.random()<.6&&inspect())return;
+  if(Math.random()<.5&&inspect())return;
   roam();
-},6000);
+},10000);
 addEventListener('resize',()=>moveTo(pomX,pomY));
 
 // ---- Pickle ----
@@ -1050,20 +1255,20 @@ const pk=$('pk'),pkBub=$('pkBub');
 $('pkBtn').innerHTML=pickleSVG();
 let pkBusy=false,pkTimers=[],pkX=0;
 function pkLater(fn,ms){pkTimers.push(setTimeout(fn,ms))}
-function pkSay(t){pkBub.textContent=t;pkBub.hidden=false;pkBub.classList.toggle('al',pkX<140);pkBub.classList.toggle('ar',pkX>innerWidth-220)}
+function pkSay(t){bubble.hidden=true;$('bdHBub').hidden=true;pkBub.textContent=t;pkBub.hidden=false;pkBub.classList.toggle('al',pkX<140);pkBub.classList.toggle('ar',pkX>innerWidth-220)}
 function pickleUp(quiet){
   pkTimers.forEach(clearTimeout);pkTimers=[];
   const was=pkBusy;pk.classList.remove('down','spin');pkBub.hidden=true;pkBusy=false;
   if(was&&!quiet&&Math.random()<.6)setTimeout(()=>say(pick(['Sorry about Pickle. He means well 😅','Pickle! Inside voice! 🙈','That\'s my best friend Pickle. Very... energetic 💚','Pickle has had too much sunshine again ☀️'])),1400);
 }
 function pickleVisit(){
-  if(pkBusy||!noPage()||document.hidden)return;
+  if(pkBusy||convo||!noPage()||document.hidden)return;
   pkBusy=true;
   pkX=Math.max(16,Math.min(innerWidth-96,innerWidth*(.15+Math.random()*.7)));
   pk.style.setProperty('--x',pkX+'px');pk.style.setProperty('--y',(Math.random()*40-14)+'px');
   pk.classList.add('down');
   const {n,avg}=info(),open=tasks.filter(t=>!t.completed).length;
-  pkLater(()=>pkSay(fresh('q',['HOW MANY TASKS HAVE YOU DONE TODAY?? TELL ME!! 🤪','PSST. HEY. HOW MANY BLOOMS?? I NEED TO KNOW!!','HELLO FROM UPSIDE DOWN!! HOW MANY TASKS?? QUICK QUICK','KNOCK KNOCK!! WHO\'S THERE?? YOUR TASK COUNT!!','REPORT, GARDENER!! HOW MANY BLOOMS SO FAR?? 🫡','I SMELL FLOWERS... HOW MANY DID YOU GROW?? 👃','BREAKING NEWS!! ...I FORGOT THE NEWS. HOW MANY TASKS??','POP QUIZ!! HOW MANY TASKS TODAY?? NO PEEKING!!','DID SOMEBODY SAY TASKS?? NOBODY? WELL I DID!! HOW MANY??'])),1000);
+  pkLater(()=>pkSay(fresh('q',['HOW MANY TASKS HAVE YOU DONE TODAY?? TELL ME!! 🤪','PSST. HEY. HOW MANY BLOOMS?? I NEED TO KNOW!!','HELLO FROM UPSIDE DOWN!! HOW MANY TASKS?? QUICK QUICK','KNOCK KNOCK!! WHO\'S THERE?? YOUR TASK COUNT!!','REPORT, GARDENER!! HOW MANY BLOOMS SO FAR?? 🫡','I SMELL FLOWERS... HOW MANY DID YOU GROW?? 👃','BREAKING NEWS!! ...I FORGOT THE NEWS. HOW MANY TASKS??','POP QUIZ!! HOW MANY TASKS TODAY?? NO PEEKING!!','DID SOMEBODY SAY TASKS?? NOBODY? WELL I DID!! HOW MANY??'])),2300);
   const left=avg===null?0:Math.max(1,Math.ceil(avg-n));
   let ans;
   if(!n)ans=fresh('zero',["ZERO?! THAT'S OK!! ZERO IS JUST A VERY ROUND NUMBER 🌱","NONE YET?! I BELIEVE IN YOU SO HARD MY EYES ARE WOBBLING 👀","ZERO!! AN EMPTY GARDEN!! SO MUCH ROOM FOR FLOWERS!!","NOTHING YET? PICK THE TINIEST ONE. LIKE, TINY TINY 🤏","0!! THE GARDEN IS WAITING... PATIENTLY... OK NOT PATIENTLY 😤","ZERO?? MY FAVOURITE NUMBER TO BEAT!! GO GO!!"]);
@@ -1072,8 +1277,9 @@ function pickleVisit(){
   else if(n>=avg)ans=fresh('up',[`${n}?!?! ABOVE AVERAGE!! *SCREAMS IN GREEN* 🥒`,`${n}!!! I'M TELLING EVERY FLOWER IN THE GARDEN!! 🌸🌸🌸`,`${n}!! YOUR AVERAGE IS QUAKING RIGHT NOW 😱`,`${n}?? HIGH FIVE!! ...I DON'T HAVE HANDS. HIGH LEAF!! 🍃`,`${n}!! NEW RULE: YOU'RE IN CHARGE OF THE WHOLE GARDEN 👑`,`${n}!!! I'M DOING CARTWHEELS. UPSIDE-DOWN CARTWHEELS 🤸`]);
   else ans=fresh('down',[`${n}!! ONLY ${left} MORE FOR YOUR AVERAGE. GO GO GO!! 🏃`,`${n}! NICE!! ${left} MORE AND I'LL DO A BACKFLIP 🤸`,`${n} SO FAR!! ${left} MORE TO GO. I'LL HOLD YOUR SNACKS 🍪`,`${n}!! THE GARDEN WANTS ${left} MORE. IT TOLD ME. WE'RE CLOSE 🌷`,`${n}!! ALMOST THERE. ${left} MORE. I'M CHEERING SO HARD I'M SWINGING 💚`,`${n}! ${left} MORE TINY TASKS AND YOU BEAT YESTERDAY-YOU!! 💪`]);
   if(open>4&&Math.random()<.3)ans=fresh('jungle',[`${open} SEEDS STILL SPROUTING?! THAT'S A JUNGLE!! PICK ONE!! 🌿`,`${open} SPROUTS?! I'M LOST IN HERE. HELP. DO ONE 🌱`]);
-  pkLater(()=>pkSay(ans),3800);
-  pkLater(()=>pickleUp(),8200);
+  pkLater(()=>pkSay(ans),5800);
+  if(decorList().length&&Math.random()<.35)pkLater(()=>{const L=decorList();if(!L.length)return;const e=L.splice(Math.floor(Math.random()*L.length),1)[0];DB.set('decor',JSON.stringify(L));renderDecor();pkSay(`*CRUNCH* THAT ${e.f} FROM THE GARDEN WAS DELICIOUS. DON'T TELL POM 🤫`)},8000);
+  pkLater(()=>pickleUp(),10500);
 }
 let taps=0,tapTimer=0;
 function pkStay(ms){pkTimers.forEach(clearTimeout);pkTimers=[];pkLater(()=>pickleUp(),ms)}
@@ -1116,7 +1322,7 @@ function burst(x,y){
   }
 }
 onIntroDone.push(()=>setTimeout(pickleVisit,7000));
-setInterval(pickleVisit,26000);
+setInterval(pickleVisit,32000);
 
 // ---- Pom's personal suggestions ----
 const CATS=[
@@ -1142,6 +1348,7 @@ function suggest(fromText){
   if(!opts.length)return false;const sug=pick(opts);return sayAction(`Little idea: "${sug}"? 🌱`,sug);
 }
 function sayAction(t,sug){
+  if(convo||(pkBusy&&!pkBub.hidden))return false;$('bdHBub').hidden=true;
   bubble.innerHTML='';const sp=document.createElement('span');sp.textContent=t;
   const b=document.createElement('button');b.className='sug';b.textContent='+ Plant it';
   b.addEventListener('click',e=>{e.stopPropagation();tasks.unshift({id:Date.now(),text:sug,flower:pick(['🌸','🌷','🌻','🌼','🌺']),completed:false});update();say('Planted! Good luck 🌱')});
@@ -1151,7 +1358,7 @@ function sayAction(t,sug){
 }
 function trySuggest(txt,n=0){if(noPage()&&bubble.hidden)suggest(txt);else if(n<8)setTimeout(()=>trySuggest(txt,n+1),1200)}
 $('form').addEventListener('submit',()=>{const txt=tasks[0]&&tasks[0].text;if(catFor(txt||'')||Math.random()<.4)setTimeout(()=>trySuggest(txt),4600)});
-setInterval(()=>{if(noPage()&&!document.hidden&&Math.random()<.5)trySuggest()},20000);
+setInterval(()=>{if(noPage()&&!document.hidden&&!convo&&Math.random()<.5)trySuggest()},45000);
 
 // ---- Pickle page + Boop-a-Pickle ----
 $('pkCorner').innerHTML=pickleSVG();
@@ -1203,8 +1410,8 @@ function endGame(silent){
 $('gGo').addEventListener('click',startGame);
 
 // ---- Sub-page views ----
-function showView(page,name){page.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==name);page.scrollTop=0}
-document.querySelectorAll('#pkPage,#pmPage').forEach(pg=>pg.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showView(pg,b.dataset.go)}));
+function showView(page,name){stopGames();page.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.view!==name);page.scrollTop=0}
+document.querySelectorAll('#pkPage,#pmPage,#bdPage').forEach(pg=>pg.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showView(pg,b.dataset.go)}));
 
 // ---- Play with Pickle ----
 const pkFig=$('pkFig'),pkP=$('pkPBub');
@@ -1249,13 +1456,515 @@ $('pmPage').addEventListener('click',e=>{
 });
 $('pmCorner').innerHTML=pomSVG();
 function openPm(){showView($('pmPage'),'main');$('pmPage').hidden=false;showHome(false);$('pmX').focus();figAnim(pmFig,'waving',2000)}
-function closePm(){$('pmPage').hidden=true;showHome(true);$('pmCorner').focus()}
+function closePm(){stopGames();$('pmPage').hidden=true;showHome(true);$('pmCorner').focus()}
 $('pmCorner').addEventListener('click',openPm);$('pmX').addEventListener('click',closePm);$('pmBack').addEventListener('click',closePm);
 applyCrown();
+
+// ---- Buddies: drawing ----
+const COLORS=[
+  {id:'red',name:'Red',h:0,items:['🍓','🍒','❤️'],thing:'Strawberries',likes:['Strawberries, the juicier the better','Red balloons','Ladybirds']},
+  {id:'orange',name:'Orange',h:28,items:['🍊','🥕','🧡'],thing:'Oranges',likes:['Pink and orange sunsets','Orange juice with bits','Crunchy autumn leaves']},
+  {id:'yellow',name:'Yellow',h:50,items:['🍋','🌻','⭐'],thing:'Sunshine',likes:['Sunny mornings','Fizzy lemonade','Sunflowers taller than them']},
+  {id:'green',name:'Green',h:110,items:['🍏','🍃','🍀'],thing:'Leaves',likes:['Rolling down grassy hills','Four-leaf clovers','Crunchy green apples']},
+  {id:'teal',name:'Teal',h:172,items:['🫧','🐚','💎'],thing:'Bubbles',likes:['Blowing bubbles','Rock pools','Shiny seashells']},
+  {id:'blue',name:'Blue',h:212,items:['💧','🐟','🫐'],thing:'Raindrops',likes:['Splashing in puddles','Blueberry pancakes','The sea']},
+  {id:'purple',name:'Purple',h:272,items:['🍇','🔮','✨'],thing:'Grapes',likes:['Starry nights','Grapes','Magic tricks']},
+  {id:'pink',name:'Pink',h:335,items:['💗','🌸','🍬'],thing:'Hearts',likes:['Cherry blossoms','Candy floss','Sending love notes']},
+  {id:'white',name:'Cloud',items:['❄️','☁️','🤍'],thing:'Snowflakes',likes:['Snow days','Fluffy clouds','Hot chocolate'],pal:{body:'#ffffff',fluff:'#e6ebf2',tuft:'#f7f9fc',dark:'#c9d1dc'}},
+  {id:'brown',name:'Cocoa',items:['🍪','🌰','🧸'],thing:'Cookies',likes:['Warm cookies','Teddy bears','Cosy blankets'],pal:{body:'#e6c3a0',fluff:'#cc9d70',tuft:'#f1dbc4',dark:'#a97b52'}},
+  {id:'black',name:'Midnight',items:['🌙','⭐','✨'],thing:'Stars',likes:['Stargazing','Staying up late','Glow-in-the-dark stickers'],pal:{body:'#5a5a70',fluff:'#3d3d50',tuft:'#72728a',dark:'#2c2c3a'}}
+];
+const MOODS=[['happy','Happy'],['excited','Excited'],['sleepy','Sleepy'],['cheeky','Cheeky'],['shy','Shy'],['grumpy','Grumpy']];
+const colorOf=id=>COLORS.find(c=>c.id===id)||COLORS[7];
+function palOf(c){return c.pal||{body:`hsl(${c.h} 85% 88%)`,fluff:`hsl(${c.h} 72% 78%)`,tuft:`hsl(${c.h} 90% 95%)`,dark:`hsl(${c.h} 55% 66%)`}}
+function swatchColor(c){return c.pal?c.pal.fluff:`hsl(${c.h} 80% 70%)`}
+function buddySVG(b){
+  const c=colorOf(b.color),P=palOf(c),wild=b.style==='pk',m=b.mood||'happy',D='#2b2026';
+  let seed=wild?23:11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let fluff='',tufts='';
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=(wild?31:33)+rnd()*(wild?8:4);fluff+=`<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(52+Math.sin(a)*r*.96).toFixed(1)}" r="${((wild?7:8)+rnd()*(wild?6:4)).toFixed(1)}"/>`}
+  for(let i=0;i<9;i++){const a=rnd()*Math.PI*2,r=20+rnd()*9;tufts+=`<circle cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" r="${(3+rnd()*3).toFixed(1)}"/>`}
+  let eyes='';
+  const happyArcs=`<g class="happy" fill="none" stroke="${D}" stroke-width="2.8" stroke-linecap="round"><path d="M34 51 Q40 44 46 51"/><path d="M54 51 Q60 44 66 51"/></g>`;
+  if(!wild){
+    const E=(cx,cy,rx,ry,hl=1)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${D}"/><circle cx="${cx+1.6}" cy="${cy-2.4}" r="${hl*1.8}" fill="#fff"/>`;
+    const wink=`<path d="M55 51 Q60 45 65 51" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round"/>`;
+    eyes={happy:E(40,50,4.8,6.2)+E(60,50,4.8,6.2),
+      excited:E(40,49,6,7.6,1.3)+E(60,49,6,7.6,1.3)+`<circle cx="38" cy="52" r="1" fill="#fff"/><circle cx="58" cy="52" r="1" fill="#fff"/>`,
+      sleepy:`<g fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round"><path d="M35 50 Q40 55 45 50"/><path d="M55 50 Q60 55 65 50"/></g><text x="74" y="30" font-size="12" font-weight="700" fill="${D}">z</text>`,
+      cheeky:E(40,50,4.8,6.2)+wink,
+      shy:E(40,53,4.2,5)+E(60,53,4.2,5),
+      grumpy:E(40,51,4.6,4)+E(60,51,4.6,4)+`<g stroke="${D}" stroke-width="2.6" stroke-linecap="round"><path d="M33 41 L46 45"/><path d="M67 41 L54 45"/></g>`}[m];
+    eyes=`<g class="eyes">${eyes}</g>`;
+  }else{
+    const W=`<circle cx="38" cy="47" r="10.5" fill="#fff"/><circle cx="63" cy="48" r="8.5" fill="#fff"/>`;
+    const Pu=(x1,y1,x2,y2,r1=6,r2=4.8)=>`<g class="pupil"><circle cx="${x1}" cy="${y1}" r="${r1}" fill="${D}"/><circle cx="${x1+2}" cy="${y1-2.5}" r="2" fill="#fff"/></g><g class="pupil b"><circle cx="${x2}" cy="${y2}" r="${r2}" fill="${D}"/><circle cx="${x2+1.6}" cy="${y2-1.9}" r="1.6" fill="#fff"/></g>`;
+    eyes={happy:W+Pu(39.5,49,62,49.5),
+      excited:`<circle cx="38" cy="46" r="12" fill="#fff"/><circle cx="63" cy="47" r="10" fill="#fff"/>`+Pu(38,46,63,47,3.6,3),
+      sleepy:W+Pu(39,51,62,51.5)+`<path d="M27.5 47 A10.5 10.5 0 0 1 48.5 47 Z" fill="${P.body}"/><path d="M54.5 48 A8.5 8.5 0 0 1 71.5 48 Z" fill="${P.body}"/><text x="76" y="28" font-size="12" font-weight="700" fill="${D}">z</text>`,
+      cheeky:`<circle cx="38" cy="47" r="10.5" fill="#fff"/>`+`<g class="pupil"><circle cx="41" cy="48" r="6" fill="${D}"/><circle cx="43" cy="45.5" r="2" fill="#fff"/></g><path d="M55 49 Q63 42 71 49" fill="none" stroke="${D}" stroke-width="2.8" stroke-linecap="round"/>`,
+      shy:W+Pu(36,52,60,53),
+      grumpy:W+Pu(39.5,50,62,50.5)+`<g stroke="${D}" stroke-width="3" stroke-linecap="round"><path d="M28 35 L47 40"/><path d="M72 37 L56 41"/></g>`}[m];
+    eyes=`<g class="eo">${eyes}</g>`;
+  }
+  const mouth={
+    happy:wild?`<path d="M42 62 Q50 72 59 62 Z" fill="#6b3341"/><ellipse cx="51" cy="66.5" rx="4" ry="2.6" fill="#ff9fb8"/>`:`<path d="M45.5 59.5 Q50 64.5 54.5 59.5" fill="none" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/>`,
+    excited:`<path d="M40 60 Q50 76 60 60 Z" fill="#6b3341"/><ellipse cx="50" cy="67.5" rx="5" ry="3" fill="#ff9fb8"/>`,
+    sleepy:`<ellipse cx="50" cy="63" rx="2.6" ry="3.2" fill="#6b3341"/>`,
+    cheeky:`<path d="M43 60 Q50 66 57 60" fill="none" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/><path d="M50 62 q0 7 4 7 q4 0 3 -6" fill="#ff8fab"/>`,
+    shy:`<path d="M45 62 q2.5 -2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="${D}" stroke-width="2" stroke-linecap="round"/>`,
+    grumpy:`<path d="M44 64 Q50 58.5 56 64" fill="none" stroke="${D}" stroke-width="2.4" stroke-linecap="round"/>`}[m];
+  const blush={shy:[7.5,4.5,.85],excited:[6.5,3.8,.7],grumpy:[5,3,.15]}[m]||[6,3.6,.5];
+  const hair=wild?`<path d="M46 19 q-2 -10 4 -12 M50 18 q2 -9 9 -9" fill="none" stroke="${P.dark}" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M44 19 q6 -9 12 0" fill="none" stroke="#7fb069" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="57" cy="15" rx="5" ry="3" fill="#9fd08a" transform="rotate(-25 57 15)"/>`;
+  const sz=b.size||1.05;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 100) scale(${sz}) translate(-50 -100)"><g class="pom-body">
+    <ellipse cx="50" cy="99" rx="30" ry="4" fill="#000" opacity=".08"/>
+    <ellipse cx="38" cy="94" rx="9" ry="5" fill="${P.dark}"/><ellipse cx="62" cy="94" rx="9" ry="5" fill="${P.dark}"/>
+    <ellipse cx="11" cy="62" rx="8" ry="10" fill="${P.fluff}" transform="rotate(25 11 62)"/>
+    <g fill="${P.fluff}">${fluff}</g>
+    <circle cx="50" cy="52" r="34" fill="${P.body}"/>
+    <g fill="${P.tuft}" opacity=".75">${tufts}</g>
+    <ellipse class="arm" cx="89" cy="56" rx="8" ry="11" fill="${P.fluff}"/>
+    ${eyes}${happyArcs}
+    <ellipse cx="29" cy="61" rx="${blush[0]}" ry="${blush[1]}" fill="#ff7c9c" opacity="${blush[2]}"/><ellipse cx="71" cy="61" rx="${blush[0]}" ry="${blush[1]}" fill="#ff7c9c" opacity="${blush[2]}"/>
+    ${mouth}${hair}
+  </g></g></svg>`;
+}
+
+// ---- Mini games ----
+let activeGames=[];
+function stopGames(){activeGames.forEach(g=>g.stop());}
+function catchGame(root,o){
+  root.innerHTML=`<div class="gbar"><span>Score <b class="sc">0</b></span><span class="hearts">💗💗💗</span><span>Best <b class="bs">0</b></span></div>
+    <div class="arena"><div class="catcher">${o.sprite}</div></div><div class="g-msg">${o.ready}</div><button class="g-go">Start game</button>`;
+  const arena=root.querySelector('.arena'),cat=root.querySelector('.catcher'),sc=root.querySelector('.sc'),hs=root.querySelector('.hearts'),msg=root.querySelector('.g-msg'),go=root.querySelector('.g-go');
+  let best=Number(DB.get(o.key))||0;root.querySelector('.bs').textContent=best;
+  let on=false,score=0,lives=3,x=.5,drops=[],raf=0,last=0,spawnT=0,t0=0;
+  const W=()=>arena.clientWidth,H=()=>arena.clientHeight;
+  function place(){cat.style.left=(x*100)+'%'}
+  arena.addEventListener('pointermove',e=>{if(!on)return;const r=arena.getBoundingClientRect();x=Math.min(.94,Math.max(.06,(e.clientX-r.left)/r.width));place()});
+  arena.addEventListener('pointerdown',e=>{if(on){arena.setPointerCapture(e.pointerId);const r=arena.getBoundingClientRect();x=Math.min(.94,Math.max(.06,(e.clientX-r.left)/r.width));place()}});
+  const keys=e=>{if(!on)return;if(e.key==='ArrowLeft'){x=Math.max(.06,x-.07);place();e.preventDefault()}if(e.key==='ArrowRight'){x=Math.min(.94,x+.07);place();e.preventDefault()}};
+  document.addEventListener('keydown',keys);
+  function spawn(){
+    const r=Math.random(),kind=r<.2?'bad':r<.26?'star':'good';
+    const el=document.createElement('span');el.className='drop';el.textContent=kind==='bad'?'🌩️':kind==='star'?'🌟':pick(o.good);
+    arena.appendChild(el);drops.push({el,kind,x:.06+Math.random()*.88,y:-40,v:(110+Math.random()*60+(performance.now()-t0)/250)*(o.speed||1)});
+  }
+  function bump(c){cat.classList.remove('yum','ouch');void cat.offsetWidth;cat.classList.add(c)}
+  function loop(t){
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.35,.9-(t-t0)/60000)/(o.speed||1)}
+    const w=W(),h=H();
+    drops=drops.filter(d=>{
+      d.y+=d.v*dt;d.el.style.transform=`translate(${d.x*w-15}px,${d.y}px)`;
+      if(d.y>h-80&&d.y<h-30&&Math.abs(d.x-x)*w<44){
+        d.el.remove();
+        if(d.kind==='bad'){lives--;hs.textContent='💗'.repeat(lives)+'🤍'.repeat(3-lives);bump('ouch');if(lives<=0)end()}
+        else{score+=d.kind==='star'?3:1;sc.textContent=score;bump('yum')}
+        return false;
+      }
+      if(d.y>h){d.el.remove();return false}
+      return true;
+    });
+    if(on)raf=requestAnimationFrame(loop);
+  }
+  function start(){stopGames();on=true;score=0;lives=3;sc.textContent=0;hs.textContent='💗💗💗';go.disabled=true;msg.textContent=o.go;t0=last=performance.now();spawnT=0;x=.5;place();raf=requestAnimationFrame(loop)}
+  function end(silent){
+    if(!on)return;on=false;cancelAnimationFrame(raf);drops.forEach(d=>d.el.remove());drops=[];go.disabled=false;go.textContent='Play again';
+    if(silent)return;
+    if(score>best){best=score;root.querySelector('.bs').textContent=best;DB.set(o.key,best);msg.textContent=o.best(score)}else msg.textContent=o.done(score);
+  }
+  go.addEventListener('click',start);
+  const g={stop:()=>end(true)};activeGames.push(g);
+}
+function boopGame(root,o){
+  root.innerHTML=`<div class="gbar"><span>Score <b class="sc">0</b></span><span>Time <b class="tm">30</b>s</span><span>Best <b class="bs">0</b></span></div>
+    <div class="holes">${Array.from({length:9},(_,i)=>`<button class="hole" aria-label="Pot ${i+1}"><div class="mole"></div><div class="pot"></div></button>`).join('')}</div>
+    <div class="g-msg">${o.ready}</div><button class="g-go">Start game</button>`;
+  const hs=[...root.querySelectorAll('.hole')],sc=root.querySelector('.sc'),tm=root.querySelector('.tm'),msg=root.querySelector('.g-msg'),go=root.querySelector('.g-go');
+  let best=Number(DB.get(o.key))||0;root.querySelector('.bs').textContent=best;
+  let on=false,score=0,time=30,tick=0,popT=0,t0=0;
+  function pop(){
+    if(!on)return;const free=hs.filter(h=>!h.classList.contains('up'));const h=pick(free),decoy=Math.random()<.2;
+    h.dataset.kind=decoy?'decoy':'me';h.dataset.hit='';h.querySelector('.mole').innerHTML=decoy?o.decoy:o.sprite;h.classList.add('up');
+    const stay=Math.max(480,1150-(performance.now()-t0)/50)/(o.speed||1);setTimeout(()=>h.classList.remove('up','hit'),stay);popT=setTimeout(pop,stay*(.45+Math.random()*.4));
+  }
+  root.querySelector('.holes').addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.hole');if(!h||!on||!h.classList.contains('up')||h.dataset.hit)return;
+    h.dataset.hit='1';h.classList.add('hit');
+    if(h.dataset.kind==='decoy'){score=Math.max(0,score-1);fx(h,o.decoyHit)}else{score++;fx(h,pick(['BOOP!','+1','HEHE!']))}
+    sc.textContent=score;setTimeout(()=>h.classList.remove('up','hit'),220);
+  });
+  function start(){stopGames();on=true;score=0;time=30;sc.textContent=0;tm.textContent=30;go.disabled=true;msg.textContent=o.go;t0=performance.now();tick=setInterval(()=>{time--;tm.textContent=time;if(time<=0)end()},1000);pop()}
+  function end(silent){
+    if(!on)return;on=false;clearInterval(tick);clearTimeout(popT);hs.forEach(h=>h.classList.remove('up','hit'));go.disabled=false;go.textContent='Play again';
+    if(silent)return;
+    if(score>best){best=score;root.querySelector('.bs').textContent=best;DB.set(o.key,best);msg.textContent=`New best: ${score}! 🎉`}else msg.textContent=`${score} boops! Nice one!`;
+  }
+  go.addEventListener('click',start);
+  activeGames.push({stop:()=>end(true)});
+}
+// Pom's game
+catchGame($('pmCatch'),{sprite:pomSVG(),good:['🌸','🌷','🌼','🌻','🌺'],key:'pomCatchBest',ready:'Ready when you are! 🌸',go:'Catch the flowers! 💗',best:n=>`New best: ${n}! Pom is so proud 💗`,done:n=>`${n} flowers! Lovely catching 🌷`});
+
+// ---- Avatar maker ----
+let draft=null;
+const mkSay=t=>$('mkBub').textContent=t;
+function themeFor(id){
+  const c=colorOf(id),T={white:[210,.3],brown:[28,.55],black:[250,.3]}[c.id]||[c.h,1],h=T[0],k=T[1],S=x=>Math.round(x*k);
+  const btnL={yellow:42,green:42,teal:38,orange:52}[c.id]||56,txtL={yellow:32,green:32,teal:30}[c.id]||40;
+  const ld=(a,b)=>`light-dark(${a},${b})`;
+  return {'--bg1':ld(`hsl(${h} ${S(85)}% 91%)`,`hsl(${h} ${S(30)}% 14%)`),'--bg2':ld(`hsl(${h} ${S(80)}% 96%)`,`hsl(${h} ${S(25)}% 11%)`),'--bg3':ld(`hsl(${h+25} ${S(60)}% 93%)`,`hsl(${h+25} ${S(25)}% 13%)`),
+    '--deep':ld(`hsl(${h} ${S(70)}% ${txtL}%)`,`hsl(${h} ${S(80)}% 76%)`),'--pink':ld(`hsl(${h} ${S(70)}% ${btnL}%)`,`hsl(${h} ${S(60)}% 55%)`),
+    '--soft':ld(`hsl(${h} ${S(70)}% 80%)`,`hsl(${h} ${S(30)}% 34%)`),'--chip':ld(`hsl(${h} ${S(85)}% 90%)`,`hsl(${h} ${S(30)}% 22%)`),'--tint':ld(`hsl(${h} ${S(85)}% 97%)`,`hsl(${h} ${S(25)}% 16%)`),
+    '--x':ld(`hsl(${h} ${S(60)}% 70%)`,`hsl(${h} ${S(40)}% 60%)`)};
+}
+function applyTheme(el,id){const t=id?themeFor(id):null;['--bg1','--bg2','--bg3','--deep','--pink','--soft','--chip','--tint','--x'].forEach(v=>t?el.style.setProperty(v,t[v]):el.style.removeProperty(v))}
+function drawDraft(){applyTheme($('mkPage'),draft.color);$('mkFig').innerHTML=buddySVG(draft);
+  document.querySelectorAll('#mkStyle button').forEach(b=>b.classList.toggle('on',b.dataset.style===draft.style));
+  document.querySelectorAll('#mkCol .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===draft.color));
+  document.querySelectorAll('#mkMood button').forEach(b=>b.classList.toggle('on',b.dataset.m===draft.mood));}
+$('mkPk').innerHTML=pickleSVG();
+$('mkStyle').querySelector('[data-style=pom] .mi').outerHTML=pomSVG();
+$('mkStyle').querySelector('[data-style=pk] .mi').outerHTML=pickleSVG();
+$('mkCol').innerHTML=COLORS.map(c=>`<button type="button" class="sw" data-c="${c.id}" style="background:${swatchColor(c)}" aria-label="${c.name}" title="${c.name}"></button>`).join('');
+$('mkMood').innerHTML=MOODS.map(([id,n])=>`<button type="button" data-m="${id}">${n}</button>`).join('');
+$('mkStyle').addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(!b)return;draft.style=b.dataset.style;drawDraft();
+  mkSay(draft.style==='pk'?fresh('mks1',['EXCELLENT TASTE!! 🥒','A WILD ONE!! MY FAVOURITE!!','YES!! ANOTHER LEGEND!!']):fresh('mks2',['BORING!! ...JK. CUTE.','POM-STYLE?? FINE. SHE IS NICE I GUESS','AWW. SWEET. (I\'M STILL THE BEST)']))});
+$('mkCol').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;draft.color=b.dataset.c;drawDraft();const n=colorOf(draft.color).name.toUpperCase();
+  mkSay(fresh('mkc',[`${n}?! GORGEOUS!!`,`OOH, ${n}. BOLD CHOICE!!`,`${n}!! ALMOST AS GOOD AS GREEN`,`${n}!! I LOVE IT!!`]))});
+$('mkMood').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;draft.mood=b.dataset.m;drawDraft();
+  mkSay({happy:'SO SMILEY!! 😁',excited:'YES!! MAXIMUM ENERGY!!',sleepy:'SHHH... THEY\'RE SNOOZING 😴',cheeky:'OOH, A TROUBLEMAKER. I LIKE THEM',shy:'AWW, THEY\'RE SHY. HI LITTLE BUDDY',grumpy:'GRUMPY?? THEY LOOK LIKE POM BEFORE TEA 😂'}[draft.mood])});
+$('mkSize').addEventListener('input',()=>{draft.size=+$('mkSize').value;drawDraft();mkSay(draft.size<=.65?'AWWW A TINY BABY!! 🍼':draft.size<=.85?'SMALL AND MIGHTY!!':draft.size>=1.1?'BIG AND FLUFFY!! I LOVE IT!!':'PERFECT SIZE!!')});
+$('mkName').addEventListener('change',()=>{const n=$('mkName').value.trim();if(n)mkSay(`${n.toUpperCase()}!! GREAT NAME!! ...ALMOST AS GOOD AS PICKLE`)});
+function openCreator(){
+  const b=getBuddy();
+  draft=b?{size:1.05,...b}:{name:'',style:'pom',color:'blue',mood:'happy',about:'',size:1.05};$('mkSize').value=draft.size;
+  $('mkName').value=draft.name;$('mkAbout').value=draft.about||'';$('mkMsg').textContent='';
+  $('mkH').textContent=b?'Edit your character':'Choose your character';
+  mkSay(b?'MAKEOVER TIME!! 💅':'CHOOSE WISELY!! (CHOOSE PICKLE)');
+  drawDraft();showHome(false);$('bdPage').hidden=true;$('mkPage').hidden=false;$('mkPage').scrollTop=0;$('mkName').focus({preventScroll:true});
+}
+function closeCreator(){$('mkPage').hidden=true;showHome(true)}
+$('mkX').addEventListener('click',closeCreator);
+$('mkSave').addEventListener('click',()=>{
+  const name=$('mkName').value.trim();
+  if(!name){$('mkMsg').textContent='Give them a name first! 🌸';$('mkName').focus();return}
+  const isNew=!getBuddy();
+  draft.name=name;draft.about=$('mkAbout').value.trim();
+  DB.set('bloomBuddy',JSON.stringify(draft));
+  $('mkPage').hidden=true;openBuddy();
+  if(isNew)setTimeout(()=>{$('bdBub').textContent=draft.style==='pk'?`HI!! I'M ${name.toUpperCase()}!! LET'S GOOO!!`:`Hi! I'm ${name}. Nice to meet you! 💗`},300);
+  onBuddyClose=()=>{if(isNew)setTimeout(()=>say(`Welcome to the garden, ${name}! 💗`),600)};
+});
+
+// ---- Buddy page ----
+let onBuddyClose=null,bdHappy=0;
+function buddyProfile(b){
+  const c=colorOf(b.color),wild=b.style==='pk';
+  const adj={happy:'smiley',excited:'bouncy',sleepy:'snoozy',cheeky:'cheeky',shy:'a little shy',grumpy:'grumpy on the outside'}[b.mood];
+  return {
+    tag:wild?`Loud, ${adj} and totally wild.`:`Soft, ${adj} and always on your side.`,
+    likes:c.likes.concat([wild?'Shouting about your task count':'Cheering when you finish a task']),
+    pers:(wild?['Has never once used an inside voice','Thinks Pickle is a genius (Pickle agrees)']:['Gives the softest pats','Thinks Pom is the best helper ever'])
+      .concat([{happy:'Smiles at literally everything',excited:'Has never walked when they could bounce',sleepy:'Naps at least four times a day',cheeky:'Hides your socks, then helps you find them',shy:'Waves at you when you aren\'t looking',grumpy:'Grumpy face, very soft heart'}[b.mood],`${c.name} all over, and proud of it`])
+  };
+}
+const bdFig=$('bdFig');
+function drawBuddy(){
+  if(getBuddy())applyTheme($('bdPage'),getBuddy().color);
+  const b=getBuddy();if(!b)return;const pr=buddyProfile(b),c=colorOf(b.color);
+  bdFig.innerHTML=buddySVG(b);drawCorner();
+  $('bdName').textContent=b.name;$('bdTag').textContent=pr.tag;$('bdMoreH').textContent=`Learn more about ${b.name}`;
+  $('bdLikes').innerHTML=pr.likes.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('bdPers').innerHTML=pr.pers.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('bdAbout').innerHTML=b.about?b.about.split(/\n+/).map(x=>`<p>${esc(x)}</p>`).join(''):`<p>Nobody knows much about ${esc(b.name)} yet. Tap "Edit avatar" to tell their story!</p>`;
+  $('bdCatchBtn').textContent=`Catch the ${c.thing}`;$('bdBoopBtn').textContent=`Boop-a-${b.name}`;
+  $('bdCatchH').textContent=`Catch the ${c.thing}`;$('bdCatchNote').textContent=`Slide ${b.name} to catch the ${c.thing.toLowerCase()}. Dodge the storm clouds!`;
+  $('bdBoopH').textContent=`Boop-a-${b.name}`;$('bdBoopNote').textContent=`Boop ${b.name} as many times as you can in 30 seconds. Don't boop Pickle!`;
+  activeGames=activeGames.filter(g=>!g.bd);
+  const before=activeGames.length;
+  catchGame($('bdCatch'),{sprite:buddySVG(b),good:c.items,key:'buddyCatchBest',ready:'Ready when you are!',go:b.style==='pk'?'GO GO GO!!':'You can do it! 💗',best:n=>`New best: ${n}! 🎉`,done:n=>`${n} caught! Nice one!`});
+  boopGame($('bdBoop'),{sprite:buddySVG(b),decoy:pickleSVG(),decoyHit:'NOT PICKLE! 😤',key:'buddyBoopBest',ready:'Ready when you are!',go:'Boop boop boop!'});
+  activeGames.slice(before).forEach(g=>g.bd=true);
+}
+function openBuddy(){drawBuddy();showView($('bdPage'),'main');showHome(false);$('bdPage').hidden=false;$('bdX').focus();
+  const b=getBuddy();$('bdBub').textContent=b.style==='pk'?`${b.name.toUpperCase()} IS HERE!!`:`Hi again! 💗`}
+function closeBuddy(){stopGames();$('bdPage').hidden=true;showHome(true);if(onBuddyClose){onBuddyClose();onBuddyClose=null}}
+$('bdCorner').addEventListener('click',()=>getBuddy()?openBuddy():openCreator());
+function drawCorner(){drawHomeBuddy();const b=getBuddy();const c=$('bdCorner');if(b){c.innerHTML=buddySVG(b);c.title=c.ariaLabel=`${b.name}: your avatar`;c.classList.remove('bd-new')}else{c.innerHTML='+';c.title=c.ariaLabel='Make your avatar';c.classList.add('bd-new')}}
+drawCorner();$('bdX').addEventListener('click',closeBuddy);$('bdBack').addEventListener('click',closeBuddy);
+$('bdPage').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-bd]'),onFig=e.target.closest('#bdFig');const act=btn?btn.dataset.bd:onFig?'pat':null;if(!act)return;
+  const b=getBuddy(),wild=b.style==='pk',S=t=>$('bdBub').textContent=wild?t.toUpperCase():t;
+  if(act==='edit')return openCreator();
+  if(act==='pat'){figAnim(bdFig,'pat',1200);bdFig.classList.add('waving');const pl=bdFig.parentElement;for(let i=0;i<3;i++){const h=document.createElement('span');h.className='heart';h.textContent=pick(['💗','💕','✨']);h.style.left=(35+Math.random()*30)+'%';h.style.top='45%';h.style.animationDelay=(i*.12)+'s';pl.appendChild(h);setTimeout(()=>h.remove(),1500)}
+    S(b.mood==='grumpy'?'Hmph... okay, that was nice.':b.mood==='sleepy'?'*yawn* ...nice pats...':fresh('bdp',wild?['Pat accepted!!','Again!! Again!!','I\'m so fluffy right now!!']:['*happy wiggle* 💗','Hehe, thank you!','More pats please!']))}
+  else if(act==='poke'){figAnim(bdFig,'dance',2000);S(fresh('bdk',wild?['Poke battle!! *pokes back*','Honk!!','You found my button!! Beep boop!!']:['Hey! That tickles 🤭','Boop!','Hehe, again?']))}
+  else if(act==='mood'){const i=MOODS.findIndex(m=>m[0]===b.mood);b.mood=MOODS[(i+1)%MOODS.length][0];DB.set('bloomBuddy',JSON.stringify(b));bdFig.innerHTML=buddySVG(b);$('bdCorner').innerHTML=buddySVG(b);$('bdTag').textContent=buddyProfile(b).tag;S(`Feeling ${b.mood} now!`)}
+});
+if(getBuddy())drawBuddy();
+
+// ---- Your avatar on the home screen ----
+function drawHomeBuddy(){
+  const el=$('bdHome'),b=getBuddy();
+  if(!b){el.hidden=true;return}
+  const old=el.querySelector('svg');if(old)old.remove();
+  el.insertAdjacentHTML('beforeend',buddySVG(b));
+  el.classList.toggle('wild',b.style==='pk');$('bdHBub').classList.toggle('loud',b.style==='pk');
+  el.setAttribute('aria-label',b.name);
+  if(noPage())el.hidden=false;
+}
+const bdH=$('bdHome'),bdHB=$('bdHBub');
+let bX=Math.max(110,innerWidth-220),bY=innerHeight-110,bdWalkT=0,bdBubT=0,bdTick=0;
+function bdPlace(){bdHB.classList.toggle('al',bX<120);bdHB.classList.toggle('ar',bX>innerWidth-200);bdHB.classList.toggle('below',bY<140)}
+function bdMove(x,y){
+  const b=getBuddy(),wild=b&&b.style==='pk';
+  x=Math.max(10,Math.min(innerWidth-88,x));y=Math.max(10,Math.min(innerHeight-92,y));
+  bdH.classList.remove('face-l','face-r');bdH.classList.add(x<bX?'face-l':'face-r');
+  const far=Math.hypot(x-bX,y-bY)>8;bX=x;bY=y;bdPlace();
+  bdH.style.transform=`translate(${x}px,${y}px)`;
+  if(!calm&&far){bdH.classList.add('walking');clearTimeout(bdWalkT);bdWalkT=setTimeout(()=>bdH.classList.remove('walking','face-l','face-r'),wild?1100:2600)}
+}
+function bdSay(t,ms=3800,force){
+  if(!force&&(!bubble.hidden||(pkBusy&&!pkBub.hidden)))return false;
+  bubble.hidden=true;pkBub.hidden=true;
+  bdHB.textContent=t;bdHB.hidden=false;bdPlace();
+  bdH.classList.remove('waving');void bdH.offsetWidth;bdH.classList.add('waving');
+  clearTimeout(bdBubT);bdBubT=setTimeout(()=>bdHB.hidden=true,ms);return true;
+}
+bdH.style.transform=`translate(${bX}px,${bY}px)`;
+drawHomeBuddy();
+bdH.addEventListener('click',()=>{
+  const b=getBuddy();if(!b)return;const wild=b.style==='pk';
+  if(wild){bdH.classList.remove('spin');void bdH.offsetWidth;bdH.classList.add('spin');setTimeout(()=>bdH.classList.remove('spin'),700)}
+  bdSay(fresh('bdtap',wild?['BOOP!!','YOU CAUGHT ME!!','AGAIN!! AGAIN!!',`I'M A BLUR!!`,'WHEEE!!']:['Hehe, hi! 💗','You found me!','*happy wiggle*',`Let's grow some flowers! 🌸`,`You're doing great!`]),3800,true);
+});
+bdH.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bdH.click()}});
+setInterval(()=>{
+  const b=getBuddy();if(!b||!noPage()||document.hidden||convo)return;
+  const wild=b.style==='pk';bdTick++;
+  if(bdTick%(wild?4:10)||!bdHB.hidden)return;
+  bdMove(20+Math.random()*(innerWidth-110),60+Math.random()*(innerHeight-160));
+  if(Math.random()<(wild?.15:.2))setTimeout(()=>bdSay(fresh('bdsolo',wild?['ZOOOOM!!',`CAN'T STOP, WON'T STOP!!`,'WHEEE!!','WHO WANTS TO RACE??',`I'M SO FAST!!`]:['La la la 🎶','This garden is so pretty 🌸','*hums a little song*','Hi! 💗',`You're doing great!`])),wild?1200:2700);
+},1000);
+addEventListener('resize',()=>bdMove(bX,bY));
+
+// ---- Little chats between your avatar, Pom and Pickle ----
+function chatLines(b){
+  const N=b.name,U=N.toUpperCase(),wild=b.style==='pk';
+  const withPom=wild?[
+    [['bd','POM!! POM!! POM!!'],['pom',`Yes, ${N}? 😅`],['bd','...I FORGOT. HI!!'],['pom','Hi sweetie 💗']],
+    [['bd','I JUST RAN AROUND THE GARDEN 12 TIMES!!'],['pom','Wow! Maybe sit down for a bit? 😅'],['bd','NEVER!!']],
+    [['pom',`${N}, please don't step on the tulips 🌷`],['bd','WHAT TULIPS?'],['pom','...those ones. Under your feet.'],['bd','OOPS!! SORRY TULIPS!!']]
+  ]:[
+    [['bd','Hi Pom! 💗'],['pom',`Hi ${N}! How's your day going?`],['bd',`Lovely! We're growing so many flowers!`],['pom','Teamwork makes the garden bloom 🌸']],
+    [['pom',`${N}, have you had some water today? 💧`],['bd','Oops! Not yet!'],['pom','Gardeners need water too! 💗']],
+    [['bd',`Pom, what's your favourite flower?`],['pom','Peonies! I grew out of one 🌸'],['bd',`Woah, that's so cool!`]],
+    [['pom',`Look how hard everyone's working, ${N}!`],['bd','Should we cheer?'],['pom','Yes! Go gardener, go! 🎉']]
+  ];
+  const withPk=wild?[
+    [['pk',`${U}!! MY FAVOURITE!!`],['bd','PICKLE!! UPSIDE-DOWN BUDDY!!'],['pk','HIGH LEAF!! 🍃'],['bd','HIGH LEAF!!']],
+    [['pk','PSST. WANNA RACE TO THE TOP OF THE SCREEN?'],['bd',`YOU'RE ALREADY AT THE TOP!!`],['pk','HEHEHE. I WIN 😜']],
+    [['pk',`PSST. WANNA EAT POM'S FLOWERS?`],['bd','YES!!'],['pk',`...SHE CAN HEAR US, CAN'T SHE 😳`]]
+  ]:[
+    [['pk',`HI ${U}!! ARE YOU HAVING FUN??`],['bd','Yes! Are you?'],['pk',`I'M ALWAYS HAVING FUN!! 🥒`]],
+    [['bd','Pickle, why are you upside down?'],['pk','WHY ARE YOU RIGHT SIDE UP??'],['bd','...good point 🤔']],
+    [['pk',`PSST. WANNA EAT POM'S FLOWERS?`],['bd','Pickle, no! 😳'],['pk','...FINE. MORE FOR ME 😜']]
+  ];
+  return {withPom,withPk};
+}
+function runLines(lines,done){
+  let i=0;
+  const next=()=>{
+    if(i>=lines.length||!noPage()){done();return}
+    const [who,t]=lines[i++];
+    if(who==='pom')say(t,3300,true);else if(who==='pk')pkSay(t);else bdSay(t,3300,true);
+    setTimeout(next,3500);
+  };
+  next();
+}
+function startChat(){
+  const b=getBuddy();
+  if(!b||convo||pkBusy||!noPage()||document.hidden||!bubble.hidden||!bdHB.hidden)return false;
+  convo=true;
+  const L=chatLines(b),wild=b.style==='pk',end=()=>{convo=false};
+  if(Math.random()<.6){
+    const side=pomX>innerWidth/2?-100:100;
+    bdMove(pomX+side,pomY);
+    setTimeout(()=>runLines(fresh('chatpom',L.withPom),end),calm?300:(wild?1300:2800));
+  }else{
+    pkBusy=true;pkX=Math.max(16,Math.min(innerWidth-96,bX));
+    pk.style.setProperty('--x',pkX+'px');pk.style.setProperty('--y',Math.max(0,Math.min(60,bY-200))+'px');pk.classList.add('down');
+    setTimeout(()=>runLines(fresh('chatpk',L.withPk),()=>{pickleUp(true);end()}),2200);
+  }
+  return true;
+}
+function tryChat(n=0){if(!startChat()&&n<8)setTimeout(()=>tryChat(n+1),3000)}
+setInterval(()=>tryChat(),40000);
+onIntroDone.push(()=>setTimeout(()=>tryChat(),15000));
+
+// ---- Garden decorations (flowers given to Pom) ----
+function decorList(){try{return JSON.parse(DB.get('decor')||'[]')}catch(e){return []}}
+function renderDecor(){$('decor').innerHTML=decorList().map(d=>`<span style="left:${d.x}%;bottom:${d.y}px;font-size:${d.s}px">${esc(d.f)}</span>`).join('')}
+function addDecor(f){const L=decorList();L.push({f,x:+(2+Math.random()*96).toFixed(1),y:Math.round(Math.random()*40),s:Math.round(20+Math.random()*12)});while(L.length>60)L.shift();DB.set('decor',JSON.stringify(L));renderDecor()}
+renderDecor();
+
+// ---- Flower Football ----
+const FLOWERS=['🌸','🌷','🌻','🌼','🌺','🪻','🌹'];
+function kickGame(root,o){
+  const sp=o.speed||1;
+  root.innerHTML=`<div class="gbar"><span>Goals <b class="sc">0</b></span><span>Kicks <b class="kl">10</b></span><span>Best <b class="bs">0</b></span></div>
+    <div class="pitch"><div class="goal"><div class="keeper ${o.keeperFlip?'flip':''}">${o.keeper}</div></div><div class="aim"></div><div class="ball">${o.ball}</div><div class="kicker">${o.kicker}</div><div class="kmsg"></div></div>
+    <div class="g-msg">${o.ready||'Tap the pitch to kick!'}</div><button class="g-go">Start game</button>`;
+  const q=c=>root.querySelector(c),pitch=q('.pitch'),aim=q('.aim'),ball=q('.ball'),keeper=q('.keeper'),goal=q('.goal'),km=q('.kmsg'),sc=q('.sc'),kl=q('.kl'),msg=q('.g-msg'),go=q('.g-go');
+  let best=Number(DB.get(o.key))||0;q('.bs').textContent=best;
+  let on=false,goals=0,kicks=10,angle=0,kx=.5,kdir=1,flying=false,raf=0,last=0;
+  function loop(t){
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(!flying){angle=Math.sin(t/1000*1.6*sp)*55;aim.style.transform=`rotate(${angle}deg)`}
+    kx+=kdir*dt*.55*sp;if(kx>.85){kx=.85;kdir=-1}if(kx<.15){kx=.15;kdir=1}if(Math.random()<.01)kdir*=-1;
+    keeper.style.left=(kx*100)+'%';
+    if(on)raf=requestAnimationFrame(loop);
+  }
+  function shoot(){
+    if(!on||flying)return;flying=true;kicks--;kl.textContent=kicks;
+    const W=pitch.clientWidth,H=pitch.clientHeight,x0=W/2,y0=H-36-18,yG=14+52,a=angle*Math.PI/180;
+    const xG=x0+Math.tan(a)*(y0-yG);
+    ball.style.transition='transform .55s ease-out';ball.style.transform=`translate(${xG-x0}px,${yG-y0}px) scale(.7) rotate(360deg)`;
+    setTimeout(()=>{
+      const gl=goal.offsetLeft+4,gr=gl+goal.clientWidth,kc=gl+kx*goal.clientWidth;
+      let r;
+      if(xG<gl+8||xG>gr-8)r=pick(['MISS!','SO CLOSE!','WHOOPS!']);
+      else if(Math.abs(xG-kc)<42){r='SAVED!';km.textContent=r;msg.textContent=fresh('ksv',o.saveLines||['HAHA!! BLOCKED!!','NOT TODAY!!','I HAVE LEAFY HANDS!!'])}
+      else{goals++;sc.textContent=goals;r='GOAL!! 🎉';burstAt(pitch,xG,yG+20)}
+      km.textContent=r;
+      setTimeout(()=>{km.textContent='';ball.style.transition='none';ball.style.transform='';flying=false;if(kicks<=0)end()},900);
+    },560);
+  }
+  function burstAt(el,x,y){if(calm)return;const r=el.getBoundingClientRect();burst(r.left+x,r.top+y)}
+  pitch.addEventListener('pointerdown',shoot);
+  const keys=e=>{if(on&&(e.key===' '||e.key==='Enter')&&!$('gmPage').hidden){e.preventDefault();shoot()}};document.addEventListener('keydown',keys);
+  function start(){stopGames();on=true;goals=0;kicks=10;sc.textContent=0;kl.textContent=10;go.disabled=true;msg.textContent='Tap the pitch when the arrow points at a gap!';last=performance.now();raf=requestAnimationFrame(loop)}
+  function end(silent){
+    if(!on)return;on=false;cancelAnimationFrame(raf);go.disabled=false;go.textContent='Play again';
+    if(silent)return;
+    if(goals>best){best=goals;q('.bs').textContent=best;DB.set(o.key,best);msg.textContent=`New best: ${plural(goals,'goal')}! 🏆`}else msg.textContent=`${plural(goals,'goal')}! Great kicking!`;
+  }
+  go.addEventListener('click',start);
+  last=performance.now();
+  activeGames.push({stop:()=>end(true)});
+}
+
+// ---- Flower Harvest ----
+function basketGet(){try{return JSON.parse(DB.get('basket')||'{}')}catch(e){return {}}}
+function harvestGame(root){
+  root.innerHTML=`<div class="field">${Array.from({length:12},(_,i)=>`<button class="hplot s0" data-i="${i}" aria-label="Flower bed ${i+1}">🌱</button>`).join('')}</div>
+    <h3 style="text-align:center;margin-top:24px">Your basket</h3><div class="basket"></div>
+    <div class="give"><button data-give="pom">Give to Pom</button><button data-give="pk">Give to Pickle</button></div>
+    <div class="friends"><div class="fr" data-who="pom">${pomSVG()}<div class="pbub" hidden></div></div><div class="fr fr-pk" data-who="pk">${pickleSVG()}<div class="pbub" hidden></div></div></div>`;
+  const plots=[...root.querySelectorAll('.hplot')],bask=root.querySelector('.basket');
+  const st=plots.map(()=>({s:0,f:pick(FLOWERS),t:2+Math.random()*5}));
+  let sel=null,bubT=0;
+  function drawPlot(i){const p=st[i],el=plots[i];el.className='hplot s'+p.s;el.textContent=p.s===0?'🌱':p.s===1?'🌿':p.f}
+  function drawBasket(){
+    const b=basketGet(),keys=Object.keys(b).filter(k=>b[k]>0);
+    if(!keys.includes(sel))sel=keys[0]||null;
+    bask.innerHTML=keys.length?keys.map(k=>`<button class="${k===sel?'on':''}" data-f="${k}">${k} × ${b[k]}</button>`).join(''):'<span class="note">Empty! Pick some blooms 🌸</span>';
+  }
+  function talk(who,t){
+    root.querySelectorAll('.fr .pbub').forEach(b=>b.hidden=true);
+    const fr=root.querySelector(`.fr[data-who=${who}]`),b=fr.querySelector('.pbub');b.textContent=t;b.hidden=false;
+    clearTimeout(bubT);bubT=setTimeout(()=>b.hidden=true,3800);return fr;
+  }
+  plots.forEach((_,i)=>drawPlot(i));drawBasket();
+  const tick=setInterval(()=>{st.forEach((p,i)=>{if(p.s<2){p.t-=.4;if(p.t<=0){p.s++;p.t=2+Math.random()*4;drawPlot(i)}}})},400);
+  root.querySelector('.field').addEventListener('click',e=>{
+    const el=e.target.closest('.hplot');if(!el)return;const i=+el.dataset.i,p=st[i];
+    if(p.s<2){fx(el,'Not yet!');return}
+    const b=basketGet();b[p.f]=(b[p.f]||0)+1;DB.set('basket',JSON.stringify(b));fx(el,'+1 '+p.f);
+    sel=p.f;p.s=0;p.f=pick(FLOWERS);p.t=2+Math.random()*5;drawPlot(i);drawBasket();
+  });
+  bask.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){sel=b.dataset.f;drawBasket()}});
+  root.querySelector('.give').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-give]');if(!btn)return;const who=btn.dataset.give;
+    const b=basketGet();
+    if(!sel||!b[sel]){talk(who,who==='pk'?'NO FLOWERS?? I\'M STARVING!! 😩':'Pick some flowers first! 🌸');return}
+    const f=sel;b[f]--;DB.set('basket',JSON.stringify(b));drawBasket();
+    if(who==='pom'){addDecor(f);const fr=talk('pom',fresh('gpom',[`A ${f}! I'll put it in our garden background 💗`,`So pretty! Look, it's by the bottom of your garden now 🌸`,`Thank you! I'm decorating the whole garden ✨`,`I'll keep this one safe from Pickle 👀`]));fr.classList.remove('pat');void fr.offsetWidth;fr.classList.add('pat');setTimeout(()=>fr.classList.remove('pat'),1200)}
+    else{const n=(Number(DB.get('pkEaten'))||0)+1;DB.set('pkEaten',n);const fr=talk('pk',n%5===0?`THAT'S ${n} FLOWERS I'VE EATEN!! POM MUST NEVER KNOW 🤫`:fresh('gpk',['*CRUNCH CRUNCH* ...YOU DIDN\'T SEE ANYTHING','IS POM LOOKING?? NO?? *NOM*',`MMM, ${f}!! MY FAVOURITE FLAVOUR!!`,'DELICIOUS!! MORE!! QUICK, BEFORE POM COMES!!']));fr.classList.remove('chomp');void fr.offsetWidth;fr.classList.add('chomp');setTimeout(()=>fr.classList.remove('chomp'),900)}
+  });
+  activeGames.push({stop:()=>clearInterval(tick)});
+}
+
+// ---- Games page ----
+function starSVG(s){return s==='pom'?pomSVG():s==='pickle'?pickleSVG():(getBuddy()?buddySVG(getBuddy()):pomSVG())}
+function starName(s){return s==='pom'?'Pom':s==='pickle'?'Pickle':(getBuddy()?getBuddy().name:'Pom')}
+const SPEEDS={gentle:.75,normal:1,speedy:1.35};
+function myGames(){try{return JSON.parse(DB.get('myGames')||'[]')}catch(e){return []}}
+function gameSummary(g){const N=starName(g.star);return g.type==='catch'?`${N} catches falling ${g.flower}. Dodge the storm clouds!`:g.type==='boop'?`Boop ${N} when they pop out of the flowerpots!`:`${N} kicks a ${g.flower} past the goalkeeper!`}
+function runCustom(g,root){
+  const sp=SPEEDS[g.speed]||1,key='cg_'+g.id,other=g.star==='pickle'?'pom':'pickle';
+  if(g.type==='catch')catchGame(root,{sprite:starSVG(g.star),good:[g.flower],speed:sp,key,ready:'Ready when you are!',go:'Catch them! 🌸',best:n=>`New best: ${n}! 🎉`,done:n=>`${n} caught! Lovely!`});
+  else if(g.type==='boop')boopGame(root,{sprite:starSVG(g.star),decoy:starSVG(other),decoyHit:`NOT ${starName(other).toUpperCase()}!`,speed:sp,key,ready:'Ready when you are!',go:'Boop boop boop!'});
+  else kickGame(root,{ball:g.flower,kicker:starSVG(g.star),keeper:starSVG(other),keeperFlip:other==='pickle',speed:sp,key,saveLines:other==='pickle'?null:['Saved! Sorry! 💗','Oops, I caught it!','Nice try! 🌸']});
+}
+function builtins(){
+  const b=getBuddy(),L=[
+    {id:'foot',title:'Flower Football',desc:'Aim and kick a flower past Pickle.',run:r=>kickGame(r,{ball:'🌸',kicker:b?buddySVG(b):pomSVG(),keeper:pickleSVG(),keeperFlip:true,key:'footBest'})},
+    {id:'harvest',title:'Flower Harvest',desc:'Pick flowers and give them to Pom and Pickle.',run:r=>harvestGame(r)},
+    {id:'petal',title:'Petal Catch',desc:'Catch falling flowers with Pom.',run:r=>catchGame(r,{sprite:pomSVG(),good:FLOWERS,key:'pomCatchBest',ready:'Ready when you are! 🌸',go:'Catch the flowers! 💗',best:n=>`New best: ${n}! 💗`,done:n=>`${n} flowers! Lovely 🌷`})},
+    {id:'boopk',title:'Boop-a-Pickle',desc:'Boop Pickle, but not Pom!',run:r=>boopGame(r,{sprite:pickleSVG(),decoy:pomSVG(),decoyHit:'NOT POM! 🥺',key:'pickleBest',ready:'READY WHEN YOU ARE!!',go:'BOOP ME!!'})}
+  ];
+  if(b){const c=colorOf(b.color);
+    L.push({id:'bdc',title:`Catch the ${c.thing}`,desc:`Catch ${c.thing.toLowerCase()} with ${b.name}.`,run:r=>catchGame(r,{sprite:buddySVG(b),good:c.items,key:'buddyCatchBest',ready:'Ready when you are!',go:'Go go go!',best:n=>`New best: ${n}! 🎉`,done:n=>`${n} caught!`})});
+    L.push({id:'bdb',title:`Boop-a-${b.name}`,desc:`Boop ${b.name}, but not Pickle!`,run:r=>boopGame(r,{sprite:buddySVG(b),decoy:pickleSVG(),decoyHit:'NOT PICKLE! 😤',key:'buddyBoopBest',ready:'Ready when you are!',go:'Boop boop boop!'})});}
+  return L;
+}
+function drawGamesList(){
+  $('gmList').innerHTML=builtins().map(g=>`<li><button class="gtitle" data-game="${g.id}">${esc(g.title)}</button><span class="gdesc">${esc(g.desc)}</span></li>`).join('');
+  const mine=myGames();
+  $('gmMine').innerHTML=mine.length?mine.map(g=>`<li><button class="gtitle" data-game="c${g.id}">${esc(g.name)}</button><button class="gdel" data-del="${g.id}" aria-label="Delete ${esc(g.name)}">✕</button><span class="gdesc">${esc(gameSummary(g))}</span></li>`).join(''):'<li class="gdesc" style="list-style:none;margin-left:-1.3em">No games yet. Make one below!</li>';
+}
+function playGame(id){
+  let g=builtins().find(x=>x.id===id),title,desc;
+  if(g){title=g.title;desc=g.desc}
+  else{const c=myGames().find(x=>'c'+x.id===id);if(!c)return;title=c.name;desc=gameSummary(c);g={run:r=>runCustom(c,r)}}
+  const bd=getBuddy(),mineBuddy=bd&&(id==='bdc'||id==='bdb'||(id[0]==='c'&&(myGames().find(x=>'c'+x.id===id)||{}).star==='buddy'));
+  applyTheme($('gmPage'),mineBuddy?bd.color:null);
+  showView($('gmPage'),'play');$('gpH').textContent=title;$('gpNote').textContent=desc;g.run($('gpBox'));
+}
+function openGames(){applyTheme($('gmPage'),null);drawGamesList();showView($('gmPage'),'main');showHome(false);$('gmPage').hidden=false;$('gmX').focus()}
+function closeGames(){stopGames();$('gpBox').innerHTML='';$('gmPage').hidden=true;showHome(true);$('gmCorner').focus()}
+$('gmCorner').addEventListener('click',openGames);$('gmX').addEventListener('click',closeGames);$('gmBack').addEventListener('click',closeGames);
+$('gmPage').addEventListener('click',e=>{
+  const pl=e.target.closest('[data-game]');if(pl)return playGame(pl.dataset.game);
+  const d=e.target.closest('[data-del]');if(d){DB.set('myGames',JSON.stringify(myGames().filter(g=>String(g.id)!==d.dataset.del)));drawGamesList();return}
+  const gv=e.target.closest('[data-go]');if(gv){if(gv.dataset.go==='make')openMaker();else{showView($('gmPage'),gv.dataset.go);if(gv.dataset.go==='main'){applyTheme($('gmPage'),null);drawGamesList()}}}
+});
+// Game maker
+let cg=null;
+function chipRow(id,opts,key){$(id).innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${cg[key]===v?'on':''}">${l}</button>`).join('')}
+function drawMaker(){
+  chipRow('cgType',[['catch','Catch'],['boop','Boop'],['kick','Kick']],'type');
+  chipRow('cgStar',[['pom','Pom'],['pickle','Pickle']].concat(getBuddy()?[['buddy',esc(getBuddy().name)]]:[]),'star');
+  chipRow('cgFlower',FLOWERS.map(f=>[f,f]),'flower');
+  chipRow('cgSpeed',[['gentle','Gentle'],['normal','Normal'],['speedy','Speedy']],'speed');
+  $('cgSum').textContent=gameSummary(cg);
+}
+function openMaker(){cg={type:'catch',star:getBuddy()?'buddy':'pom',flower:'🌻',speed:'normal'};$('cgName').value='';$('cgMsg').textContent='';drawMaker();showView($('gmPage'),'make')}
+[['cgType','type'],['cgStar','star'],['cgFlower','flower'],['cgSpeed','speed']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){cg[k]=b.dataset.v;drawMaker()}}));
+$('cgSave').addEventListener('click',()=>{
+  const name=$('cgName').value.trim();if(!name){$('cgMsg').textContent='Give your game a name first! 🌸';$('cgName').focus();return}
+  const L=myGames();L.push({...cg,name,id:Date.now()});DB.set('myGames',JSON.stringify(L));
+  drawGamesList();playGame('c'+L[L.length-1].id);
+});
 
 // ---- Welcome intro ----
 $('ipomFig').innerHTML=pomSVG()+'<span class="crown"></span>';applyCrown();
 $('ipkFig').innerHTML=pickleSVG();
+if(getBuddy())$('ibdFig').innerHTML=buddySVG(getBuddy());
 showHome(false);
 const STEPS=[
   ['pom',DB.name?`Hi ${DB.name}! I'm Pom 👋`:'Hi, I\'m Pom! 👋'],
@@ -1266,17 +1975,25 @@ const STEPS=[
   ['pom','This is my sidekick, Pickle. He\'s the more annoying one out of us...'],
   ['pk','HEY!!'],
   ['pom','...but still cute and still fun! 💗'],
-  ['pom','Let\'s get blooming! 🌷']
+  ...(getBuddy()?[['pom',`Oh, and ${getBuddy().name} says hi too!`],['bd',getBuddy().style==='pk'?`HI!! I'M HERE TOO!! I'M YOUR VERY OWN LITTLE PUFFBALL!! 💗`:`Hi, I'm here too! I'm your very own little puffball 💗`],['pom','Let\'s get blooming! 🌷']]:[
+    ['pk','HEY!! DO YOU WANNA CREATE YOUR OWN AVATAR?? 🤩'],
+    ['pk','YOU COULD BE LIKE ME, THE GORGEOUS PICKLE... OR, LET\'S BE HONEST, THE LESS EXCITING POM.'],
+    ['pom','Hey! 😤 ...I\'m still nice!'],
+    ['pk','NO BIAS. BUT I AM PICKLE AND I AM THE BEST. CHOOSE YOUR CHARACTER!!'],
+    ['pom','Let\'s get to know your little guy! Get started with the Avatar Creator ✨']
+  ])
 ];
+const askAvatar=!getBuddy();
 let step=-1,stepT=0;
 function nextStep(){
   clearTimeout(stepT);step++;
   if(step>=STEPS.length)return endIntro();
   const [who,t]=STEPS[step];
-  $('ipomBub').hidden=who!=='pom';$('ipkBub').hidden=who!=='pk';
+  $('ipomBub').hidden=who!=='pom';$('ipkBub').hidden=who!=='pk';$('ibdBub').hidden=who!=='bd';
+  if(who==='bd'){$('ibd').classList.add('in');$('ibdBub').textContent=t;$('ibdBub').classList.toggle('loud',getBuddy().style==='pk')}
   if(who==='pk'){$('ipk').classList.add('in');$('ipkBub').textContent=t}
-  else{$('ipomBub').textContent=t;const f=$('ipomFig');f.classList.remove('waving');void f.offsetWidth;f.classList.add('waving')}
-  if(step===STEPS.length-1){$('igo').hidden=false;$('itap').hidden=true;stepT=setTimeout(endIntro,6000)}
+  else if(who==='pom'){$('ipomBub').textContent=t;const f=$('ipomFig');f.classList.remove('waving');void f.offsetWidth;f.classList.add('waving')}
+  if(step===STEPS.length-1){$('igo').hidden=false;$('itap').hidden=true;$('skip').hidden=true;if(askAvatar){$('igo').textContent='Make my avatar ✨';$('ilater').hidden=false}else stepT=setTimeout(endIntro,6000)}
   else stepT=setTimeout(nextStep,1300+t.length*45);
 }
 function endIntro(){
@@ -1284,7 +2001,11 @@ function endIntro(){
   $('intro').classList.add('out');
   setTimeout(()=>{$('intro').hidden=true;showHome(true);onIntroDone.forEach(f=>f())},500);
 }
-$('intro').addEventListener('click',e=>{if(e.target.closest('#skip,#igo'))return endIntro();nextStep()});
+$('intro').addEventListener('click',e=>{
+  if(e.target.closest('#igo')&&askAvatar){endIntro();return setTimeout(()=>openCreator(),520)}
+  if(e.target.closest('#skip,#igo,#ilater'))return endIntro();
+  if(step<STEPS.length-1)nextStep();
+});
 onIntroDone.push(()=>setTimeout(()=>say(mood().pom,6000),700));
 setTimeout(nextStep,500);
 
