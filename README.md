@@ -35,19 +35,27 @@ If the folder is on GitHub, you can edit `config.js` right on github.com: open t
 
 ## 4. Tell Supabase your address
 
-So the confirmation and password-reset emails link back to your app:
+So invitation and password-reset emails link back to your app:
 
 1. In Supabase open **Authentication → URL Configuration**.
 2. Set **Site URL** to your Vercel address.
 3. Under **Redirect URLs** click **Add URL** and add the same address.
 
-Done! Open your Vercel address, click **Create account**, and start planting 🌷
+## 5. Turn off public sign-ups
 
-## Optional: skip the confirmation email
+Only people you give a login to can get in. The app has no "Create account" button, and this switch stops anyone signing up another way:
 
-By default Supabase asks each new person to click a link in an email before they can sign in. For a family app you can turn this off: **Authentication → Sign In / Providers → Email**, switch off **Confirm email** and save.
+1. In Supabase open **Authentication → Sign In / Providers**.
+2. Switch off **Allow new users to sign up** and save.
 
-Free Supabase emails are limited to a few per hour, so if lots of family members sign up at once some emails may be slow. Turning off confirmation avoids that.
+## Giving someone a login
+
+In Supabase open **Authentication → Users → Add user**, then either:
+
+- **Create new user**: type their email and a password, tick **Auto Confirm User**, and tell them the password. They can sign in straight away.
+- **Send invitation**: type their email. They get an email link that opens the app and asks them to choose their own password.
+
+The first time each person signs in, Pom asks what to call them. To remove someone, delete them from the same **Users** list; their garden is deleted with them.
 
 ## Good to know
 

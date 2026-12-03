@@ -760,7 +760,7 @@ label.mkl{display:flex;flex-direction:column;gap:6px}
     <div class="lpom" id="lpom"></div>
     <h2>Bloom &amp; Do</h2>
     <p class="lsub" id="lsub">Welcome back, gardener! 🌸</p>
-    <div class="ltabs" id="ltabs"><button type="button" data-mode="in" class="on">Sign in</button><button type="button" data-mode="up">Create account</button></div>
+    <div class="ltabs" id="ltabs" hidden></div>
     <form id="lform">
       <label id="lnameRow" hidden>Your name<input id="lname" type="text" autocomplete="nickname" maxlength="30"></label>
       <label id="lemailRow">Email<input id="lemail" type="email" autocomplete="email"></label>
@@ -769,6 +769,7 @@ label.mkl{display:flex;flex-direction:column;gap:6px}
     </form>
     <button class="link" id="lforgot" type="button" style="margin-top:10px">Forgot password?</button>
     <p class="lmsg" id="lmsg" role="status"></p>
+    <p class="lsub" id="lnote" style="margin:8px 0 0;font-size:.9rem">New here? Ask your garden keeper for a login 🌷</p>
   </div>
 </div>
 <script src="config.js"></script>
@@ -844,7 +845,9 @@ window.DB=(function(){
   addEventListener('pagehide',()=>{if(pending)push()});
   async function enter(u){
     user=u;prefix='bloom:'+u.id+':';
-    api.name=(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0];
+    let nm=u.user_metadata&&u.user_metadata.name;
+    if(!nm){showLogin('name');nm=await new Promise(r=>nameDone=r);u=(await client.auth.getUser()).data.user||u}
+    api.name=nm||u.email.split('@')[0];
     const {data,error}=await client.from('gardens').select('data').eq('user_id',u.id).maybeSingle();
     if(data&&data.data)mem={...data.data};
     else if(error)note(' (offline, using saved copy)');
@@ -857,7 +860,7 @@ window.DB=(function(){
     sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
     sc.onload=async()=>{
       client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
-      const recovering=/type=recovery/.test(location.hash);
+      const recovering=/type=(recovery|invite)/.test(location.hash);invited=/type=invite/.test(location.hash);
       const {data:{session}}=await client.auth.getSession();
       if(session&&!recovering)return enter(session.user);
       showLogin(recovering?'reset':'in');
@@ -865,35 +868,35 @@ window.DB=(function(){
     sc.onerror=()=>{showLogin('in');msg('Couldn\'t reach the garden. Check your internet and refresh.')};
     document.head.appendChild(sc);
   }
-  let mode='in';
+  let mode='in',invited=false,nameDone=null;
   function msg(t,ok){const m=$('lmsg');m.textContent=t||'';m.classList.toggle('ok',!!ok)}
   function setMode(m){
     mode=m;msg('');
-    $('lnameRow').hidden=m!=='up';$('lemailRow').hidden=m==='reset';$('lpassRow').hidden=m==='forgot';
-    $('lforgot').hidden=m!=='in';$('ltabs').hidden=m==='reset'||m==='forgot';
+    $('lnameRow').hidden=m!=='name';$('lemailRow').hidden=m==='reset'||m==='name';$('lpassRow').hidden=m==='forgot'||m==='name';
+    $('lforgot').hidden=m!=='in'&&m!=='forgot';$('lforgot').textContent=m==='forgot'?'‹ Back to sign in':'Forgot password?';
+    $('ltabs').hidden=true;$('lnote').hidden=m!=='in';
     $('lpass').autocomplete=m==='in'?'current-password':'new-password';
     document.querySelectorAll('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
-    $('lgo').textContent={in:'Sign in',up:'Create my garden',forgot:'Send reset link',reset:'Save new password'}[m];
-    $('lsub').textContent={in:'Welcome back, gardener! 🌸',up:'Let\'s plant you a garden of your own 🌱',forgot:'No worries! Pom will email you a link 💌',reset:'Choose a new password 🔑'}[m];
+    $('lgo').textContent={in:'Sign in',forgot:'Send reset link',reset:invited?'Save my password':'Save new password',name:'Start gardening 🌷'}[m];
+    $('lsub').textContent={in:'Welcome back, gardener! 🌸',forgot:'No worries! Pom will email you a link 💌',reset:invited?'Welcome! Choose a password for your garden 🔑':'Choose a new password 🔑',name:'Welcome to your garden! What should Pom call you?'}[m];
+    if(m==='name')setTimeout(()=>$('lname').focus(),50);
     if(m==='forgot')$('ltabs').hidden=true;
   }
   function showLogin(m){$('lpom').innerHTML=pomSVG();$('login').hidden=false;setMode(m)}
   const nice=e=>{const t=(e&&e.message)||'';return /Invalid login/i.test(t)?'That email or password doesn\'t match. Try again?':/registered/i.test(t)?'That email already has a garden. Try signing in!':/Password should/i.test(t)?'Your password needs at least 6 characters.':/rate|seconds/i.test(t)?'Too many tries. Wait a minute and try again.':t||'Something went wrong. Try again?'};
   document.addEventListener('DOMContentLoaded',()=>{
     $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
-    $('lforgot').addEventListener('click',()=>setMode('forgot'));
+    $('lforgot').addEventListener('click',()=>setMode(mode==='forgot'?'in':'forgot'));
     $('lform').addEventListener('submit',async e=>{
       e.preventDefault();if(!client)return;
       const email=$('lemail').value.trim(),pass=$('lpass').value,name=$('lname').value.trim();
+      if(mode==='name'){if(!name)return msg('Pop your name in first 🌸');$('lgo').disabled=true;try{await client.auth.updateUser({data:{name}})}catch(e){}$('lgo').disabled=false;nameDone&&nameDone(name);return}
       if(mode!=='reset'&&!email)return msg('Pop your email in first 💌');
-      if((mode==='in'||mode==='up'||mode==='reset')&&pass.length<6)return msg('Your password needs at least 6 characters.');
-      if(mode==='up'&&!name)return msg('What should Pom call you?');
+      if((mode==='in'||mode==='reset')&&pass.length<6)return msg('Your password needs at least 6 characters.');
       $('lgo').disabled=true;msg('');
       const here=location.origin+location.pathname;
       try{
         if(mode==='in'){const {data,error}=await client.auth.signInWithPassword({email,password:pass});if(error)throw error;return enter(data.user)}
-        if(mode==='up'){const {data,error}=await client.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:here}});if(error)throw error;
-          if(data.session)return enter(data.user);msg('Almost there! Check your email to confirm, then sign in 💌',true);setTimeout(()=>{const k=mode;setMode('in');msg('Confirmed your email? Sign in here 🌸',true)},4000)}
         if(mode==='forgot'){const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:here});if(error)throw error;msg('Sent! Check your email for the link 💌',true)}
         if(mode==='reset'){const {data,error}=await client.auth.updateUser({password:pass});if(error)throw error;history.replaceState(null,'',here);return enter(data.user)}
       }catch(err){msg(nice(err))}
